@@ -23,10 +23,15 @@ deprecation warning cannot be removed from a consumer without hiding it.
   including a real synthetic webm -> 512x512 animated webp conversion.
   Run: `npx mocha tests/util-ffmpeg.js` (needs system ffmpeg for two tests).
 
-Consumers must pin a full commit SHA, never a branch:
-`github:RHODIZ-IT/whatsapp-web.js#<40-char SHA>`, and install with
-`--ignore-scripts` (as RHODIZ CI already does), so the upstream `prepare`
-(husky) script never runs on install.
+Consumers must pin the full commit SHA as a codeload tarball, never a
+branch and never `github:` shorthand:
+`https://codeload.github.com/RHODIZ-IT/whatsapp-web.js/tar.gz/<40-char SHA>`.
+Measured 2026-12-10: the `github:`/git form resolves over SSH and npm emits
+a new warning (`skipping integrity check for git dependency`), which would
+defeat the point of this fork; the tarball form records a `sha512`
+integrity in the consumer lock, installs with zero warnings under both
+`npm ci --ignore-scripts` and plain `npm ci`, and never runs the upstream
+`prepare` (husky) script.
 
 ## Upstream watch (no cron in this repo)
 
