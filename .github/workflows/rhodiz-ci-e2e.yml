@@ -1,0 +1,61 @@
+name: RHODIZ CI + E2E
+# Fork publico: runners de GitHub SIEMPRE (jamas self-hosted con PRs de forks).
+# La suite de tests/ del upstream exige una sesion real de WhatsApp y un
+# segundo telefono (tests/README.md): no se simula ni se afirma. El E2E
+# recorre lo que la libreria entrega: paquete npm construido, instalado
+# como consumidor limpio, API publica usada y Chromium real de puppeteer
+# levantado contra una pagina HTTP local.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ci-e2e:
+    name: CI + E2E paquete
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar y lint
+        run: |
+          npm ci --ignore-scripts
+          npm run lint
+      - name: E2E paquete instalado como consumidor + Chromium real
+        run: |
+          set -euo pipefail
+          TARBALL=$(npm pack --silent)
+          mkdir -p "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
+          npm init -y >/dev/null
+          npm install --ignore-scripts "$GITHUB_WORKSPACE/$TARBALL"
+          npx --yes puppeteer browsers install chrome
+          cat > e2e.cjs <<'JS'
+          const assert = require('assert');
+          const http = require('http');
+          const { Client, LocalAuth, Location, Poll, version } = require('whatsapp-web.js');
+          (async () => {
+            assert.ok(version);
+            const loc = new Location(29.7, -95.2, { name: 'E2E', address: 'local' });
+            assert.strictEqual(loc.latitude, 29.7);
+            assert.ok(new Poll('q', ['a', 'b']));
+            const client = new Client({ authStrategy: new LocalAuth({ clientId: 'e2e', dataPath: './auth' }) });
+            assert.ok(client && typeof client.initialize === 'function');
+            const srv = http.createServer((q, r) => { r.end('<title>e2e</title><h1>hola</h1>'); });
+            await new Promise((res) => srv.listen(0, '127.0.0.1', res));
+            const puppeteer = require('puppeteer');
+            const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
+            try {
+              const page = await browser.newPage();
+              await page.goto(`http://127.0.0.1:${srv.address().port}/`);
+              assert.strictEqual(await page.title(), 'e2e');
+              assert.strictEqual(await page.$eval('h1', (e) => e.textContent), 'hola');
+            } finally { await browser.close(); srv.close(); }
+            console.log('E2E whatsapp-web.js OK: paquete consumidor, API y Chromium real; sesion WhatsApp no simulada');
+          })().catch((e) => { console.error(e); process.exit(1); });
+          JS
+          node e2e.cjs
