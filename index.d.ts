@@ -1622,8 +1622,36 @@ declare namespace WAWebJS {
         reqOptions?: MediaRequestOptions;
     }
 
-    /** fetch options plus the bounded download contract */
-    export interface MediaRequestOptions extends RequestInit {
+    /**
+     * The serializable subset of RequestInit that both fromUrl routes
+     * (Node and the Puppeteer page) honour identically, plus the
+     * bounded download contract. AUT-1 (2026-12-16): this used to
+     * extend RequestInit whole, but FormData, streams, duplex or a
+     * dispatcher cannot cross to the page and were lost or died
+     * there; they are now rejected by name instead of promised.
+     * Headers arrive whole on both routes and signal really cancels
+     * the page download too.
+     */
+    export interface MediaRequestOptions {
+        method?: string;
+        headers?: HeadersInit;
+        body?:
+            | string
+            | URLSearchParams
+            | ArrayBuffer
+            | ArrayBufferView
+            | Blob
+            | null;
+        referrer?: string;
+        referrerPolicy?: ReferrerPolicy;
+        mode?: RequestMode;
+        credentials?: RequestCredentials;
+        cache?: RequestCache;
+        redirect?: RequestRedirect;
+        integrity?: string;
+        keepalive?: boolean;
+        priority?: RequestPriority;
+        signal?: AbortSignal | null;
         /** Maximum response size in bytes (0 = 256 MiB cap) */
         size?: number;
         /** Hard deadline for headers and body, in milliseconds */

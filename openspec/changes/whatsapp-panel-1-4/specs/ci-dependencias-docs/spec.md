@@ -173,6 +173,22 @@ junto a la sesion es la limpieza que falto), rechaza symlinks y un
 estado que el flip nunca produce, y nunca deja sin sesion ni resucita
 una cerrada.
 
+El restore SHALL correr con exclusion real entre instancias y
+procesos por userDataDir (AUT-2): un candado fichero creado atomico
+con su dueno dentro (pid, host, token) cubre recuperacion, extraccion
+y flip; un restore que llega con otro en curso recibe un error
+nombrado, nunca un error crudo del sistema de ficheros, la
+recuperacion sola espera su turno acotado (dos disconnect solapados
+o un logout durante un restore se asientan en serie), el candado de
+un proceso muerto de esta maquina se retira reverificando su token, y
+un candado symlink, especial o ilegible se rechaza nombrado. La
+limpieza del staging SHALL cubrir tambien el flip, el staging SHALL
+llevar su sesion en el nombre y la recuperacion SHALL podar los
+huerfanos de extraccion de esa sesion (y el legado sin sesion) sin
+tocar el staging vivo, el de otra sesion, la sesion ni los hermanos
+legitimos del flip; un symlink con pinta de huerfano pierde el
+enlace, jamas su destino.
+
 #### Scenario: Sesion adversarial
 
 - **WHEN** la sesion o el zip contienen enlaces, especiales o zip-slip
@@ -282,6 +298,19 @@ RemoteWebCache 64 MiB por defecto con el mismo deadline, solo 2xx,
 vacio rechazado y `filesize` los bytes leidos de verdad.
 `loadPuppeteer()` SHALL compartir el exito y no cachea un rechazo
 (panel A1-5): el siguiente llamador reintenta el import.
+
+`reqOptions` SHALL normalizarse en Node a una forma que sobrevive
+entera a la serializacion de puppeteer/CDP (AUT-1), y el contrato
+SHALL ser el subconjunto honesto de RequestInit que la ruta de Node y
+la de la pagina cumplen igual, escrito en el tipo: campos escalares,
+HeadersInit entero (instancia incluida, con el accept por defecto
+solo rellenando el hueco), cuerpo string, URLSearchParams, binario o
+Blob, y `signal` con puente de cancelacion real a la pagina (vivo, ya
+abortado con su razon exacta y abortado en vuelo cancelando el fetch
+de verdad). Lo que no cruza (FormData, streams, duplex, dispatcher y
+demas claves fuera del contrato) SHALL rechazarse con nombre en Node,
+nunca perderse en silencio dentro de la pagina; el test del repo
+serializa tambien los argumentos, no solo la funcion.
 
 #### Scenario: Carga de la API
 

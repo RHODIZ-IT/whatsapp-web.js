@@ -1,5 +1,6 @@
 'use strict';
 
+const { randomUUID } = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const mime = require('mime');
@@ -123,6 +124,125 @@ const safeFilename = (name) => {
         ? desarmaSalida(acotaSegmento(base))
         : 'file';
 };
+
+// AUT-1 (automator Paso 1, 2026-12-15): reqOptions se normaliza en
+// Node a una forma que sobrevive entera a la serializacion de
+// puppeteer/CDP, porque la ruta con cliente manda fetchData y sus
+// argumentos a la pagina y CDP convierte lo no serializable en {}
+// (una instancia Headers se perdia en silencio, credencial incluida,
+// y cualquier AbortSignal moria al llegar). El contrato es el
+// subconjunto honesto de RequestInit que las dos rutas cumplen igual:
+// campos escalares, HeadersInit entero, cuerpo string /
+// URLSearchParams / binario / Blob y signal con puente real (abajo).
+// Lo demas (FormData, streams, duplex, dispatcher...) se rechaza con
+// nombre aqui, nunca se pierde dentro de la pagina.
+const REQ_TEXTO = [
+    'method',
+    'referrer',
+    'referrerPolicy',
+    'mode',
+    'credentials',
+    'cache',
+    'redirect',
+    'integrity',
+    'priority',
+];
+const REQ_CLAVES = new Set([
+    ...REQ_TEXTO,
+    'headers',
+    'body',
+    'keepalive',
+    'signal',
+    'size',
+    'timeoutMs',
+]);
+async function normalizaReqOptions(reqOptions) {
+    const original = reqOptions ?? {};
+    if (typeof original !== 'object' || Array.isArray(original)) {
+        throw new TypeError('reqOptions must be an object');
+    }
+    for (const clave of Object.keys(original)) {
+        if (!REQ_CLAVES.has(clave)) {
+            throw new TypeError(
+                `reqOptions.${clave} is not supported: fromUrl takes ` +
+                    'the serializable subset of RequestInit in ' +
+                    'MediaRequestOptions',
+            );
+        }
+    }
+    const opciones = {};
+    for (const clave of REQ_TEXTO) {
+        if (original[clave] === undefined) continue;
+        if (typeof original[clave] !== 'string') {
+            throw new TypeError(`reqOptions.${clave} must be a string`);
+        }
+        opciones[clave] = original[clave];
+    }
+    if (original.keepalive !== undefined) {
+        if (typeof original.keepalive !== 'boolean') {
+            throw new TypeError('reqOptions.keepalive must be a boolean');
+        }
+        opciones.keepalive = original.keepalive;
+    }
+    const signal = original.signal ?? undefined;
+    if (signal !== undefined && !(signal instanceof AbortSignal)) {
+        throw new TypeError('reqOptions.signal must be an AbortSignal');
+    }
+    // Headers de verdad (instancia, plano o pares) a pares que CDP
+    // lleva enteros; el accept por defecto solo rellena el hueco, ni
+    // pisa el del llamador ni desaparece por traer otras cabeceras.
+    const cabeceras = new Headers(original.headers);
+    if (!cabeceras.has('accept')) {
+        cabeceras.set('accept', 'image/* video/* text/* audio/*');
+    }
+    const cuerpo = original.body;
+    if (cuerpo !== undefined && cuerpo !== null) {
+        if (typeof cuerpo === 'string') {
+            opciones.body = cuerpo;
+        } else if (cuerpo instanceof URLSearchParams) {
+            opciones.body = cuerpo.toString();
+            if (!cabeceras.has('content-type')) {
+                cabeceras.set(
+                    'content-type',
+                    'application/x-www-form-urlencoded;charset=UTF-8',
+                );
+            }
+        } else if (
+            cuerpo instanceof Blob ||
+            cuerpo instanceof ArrayBuffer ||
+            ArrayBuffer.isView(cuerpo)
+        ) {
+            const bytes =
+                cuerpo instanceof Blob
+                    ? Buffer.from(await cuerpo.arrayBuffer())
+                    : ArrayBuffer.isView(cuerpo)
+                      ? Buffer.from(
+                            cuerpo.buffer,
+                            cuerpo.byteOffset,
+                            cuerpo.byteLength,
+                        )
+                      : Buffer.from(cuerpo);
+            if (cuerpo instanceof Blob && cuerpo.type) {
+                if (!cabeceras.has('content-type')) {
+                    cabeceras.set('content-type', cuerpo.type);
+                }
+            }
+            opciones.rhodizBodyBase64 = bytes.toString('base64');
+        } else {
+            throw new TypeError(
+                'reqOptions.body must be a string, URLSearchParams, ' +
+                    'ArrayBuffer, a typed array or a Blob; FormData ' +
+                    'and streams are not supported',
+            );
+        }
+    }
+    opciones.headers = [...cabeceras];
+    if (original.size !== undefined) opciones.size = original.size;
+    if (original.timeoutMs !== undefined) {
+        opciones.timeoutMs = original.timeoutMs;
+    }
+    return { opciones, signal };
+}
 /**
  * Media attached to a message
  * @param {string} mimetype MIME type of the attachment
@@ -199,7 +319,35 @@ class MessageMedia {
         // en memoria) y deadline duro de cabeceras y cuerpo, acotado
         // para que 2^31 no desborde.
         async function fetchData(url, options) {
-            const { size, timeoutMs, signal, ...rest } = options || {};
+            const {
+                size,
+                timeoutMs,
+                signal,
+                rhodizCancelId,
+                rhodizBodyBase64,
+                ...rest
+            } = options || {};
+            // AUT-1: el extremo de la pagina del puente de
+            // cancelacion. Se registra antes del primer await, y si
+            // el abort de Node llego antes que esta llamada ya hay
+            // una marca 'aborted' esperandolo: ninguna carrera deja
+            // la descarga viva tras cancelar.
+            let cancelSignal;
+            if (rhodizCancelId) {
+                const registros = (globalThis.__rhodizMediaDownloads ??=
+                    new Map());
+                const controller = new AbortController();
+                if (registros.get(rhodizCancelId) === 'aborted') {
+                    controller.abort();
+                }
+                registros.set(rhodizCancelId, controller);
+                cancelSignal = controller.signal;
+            }
+            if (rhodizBodyBase64 !== undefined) {
+                rest.body = Uint8Array.from(atob(rhodizBodyBase64), (c) =>
+                    c.charCodeAt(0),
+                );
+            }
             if (size !== undefined && (!Number.isFinite(size) || size < 0))
                 throw new TypeError('size must be a non-negative number');
             if (
@@ -211,15 +359,14 @@ class MessageMedia {
             const deadline = AbortSignal.timeout(
                 Math.min(timeoutMs || 30000, 300000),
             );
-            const reqOptions = Object.assign(
-                { headers: { accept: 'image/* video/* text/* audio/*' } },
-                rest,
-                {
-                    signal: signal
-                        ? AbortSignal.any([signal, deadline])
-                        : deadline,
-                },
-            );
+            // Las cabeceras ya vienen normalizadas de Node (accept
+            // por defecto incluido); aqui solo se juntan las senales.
+            const reqOptions = {
+                ...rest,
+                signal: AbortSignal.any(
+                    [signal, cancelSignal, deadline].filter(Boolean),
+                ),
+            };
             const response = await fetch(url, reqOptions);
             if (!response.ok) {
                 if (response.body) await response.body.cancel();
@@ -542,13 +689,61 @@ class MessageMedia {
             return { data: btoa(binary), mime, name, size: total };
         }
 
-        const res = options.client
-            ? await options.client.pupPage.evaluate(
-                  fetchData,
-                  url,
-                  options.reqOptions,
-              )
-            : await fetchData(url, options.reqOptions);
+        const { opciones, signal } = await normalizaReqOptions(
+            options.reqOptions,
+        );
+        if (signal && signal.aborted) throw signal.reason;
+        let res;
+        if (!options.client) {
+            res = await fetchData(url, { ...opciones, signal });
+        } else if (!signal) {
+            res = await options.client.pupPage.evaluate(
+                fetchData,
+                url,
+                opciones,
+            );
+        } else {
+            // AUT-1: puente de cancelacion real. Un AbortSignal no
+            // cruza CDP, asi que la pagina registra su propio
+            // AbortController bajo un id unico y el abort de Node lo
+            // dispara con otro evaluate (o deja la marca 'aborted'
+            // si la descarga aun no se registro). Lo que sale es la
+            // razon exacta del llamador, y el registro se limpia
+            // siempre, tambien si la pagina ya no esta.
+            const id = randomUUID();
+            const abortar = () => {
+                options.client.pupPage
+                    .evaluate((id) => {
+                        const registros = (globalThis.__rhodizMediaDownloads ??=
+                            new Map());
+                        const controller = registros.get(id);
+                        if (controller && controller !== 'aborted') {
+                            controller.abort();
+                        } else {
+                            registros.set(id, 'aborted');
+                        }
+                    }, id)
+                    .catch(() => {});
+            };
+            signal.addEventListener('abort', abortar, { once: true });
+            try {
+                res = await options.client.pupPage.evaluate(fetchData, url, {
+                    ...opciones,
+                    rhodizCancelId: id,
+                });
+            } catch (e) {
+                if (signal.aborted) throw signal.reason;
+                throw e;
+            } finally {
+                signal.removeEventListener('abort', abortar);
+                await options.client.pupPage
+                    .evaluate(
+                        (id) => globalThis.__rhodizMediaDownloads?.delete(id),
+                        id,
+                    )
+                    .catch(() => {});
+            }
+        }
 
         const filename =
             options.filename ||

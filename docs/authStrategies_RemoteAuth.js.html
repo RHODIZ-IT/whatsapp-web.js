@@ -37,6 +37,9 @@ try {
     yazl = undefined;
 }
 
+const { AsyncLocalStorage } = require('async_hooks');
+const { randomUUID } = require('crypto');
+const os = require('os');
 const path = require('path');
 const { Transform } = require('stream');
 const { pipeline } = require('stream/promises');
@@ -68,6 +71,19 @@ const CRC_TABLE = Array.from({ length: 256 }, (unused, n) => {
     for (let k = 0; k &lt; 8; k++) c = c &amp; 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
     return c >>> 0;
 });
+
+// AUT-2 (automator Paso 1, 2026-12-15): un restore por userDataDir,
+// entre instancias y entre procesos. El candado es un fichero creado
+// con link() desde un temporal privado ya escrito entero, asi que
+// nace atomico y con su dueno dentro (pid, host, token): quien llega
+// segundo recibe un error nombrado, nunca un ENOTEMPTY crudo al
+// renombrar dos staging al mismo .rhodiz-incoming, y el candado de
+// un proceso muerto en esta maquina se retira y la recuperacion
+// sigue. El contexto asincrono distingue la reentrada legitima
+// (extract llama a unCompress y a la recuperacion) de una llamada
+// concurrente de verdad, y recuerda el staging vivo para que la
+// poda de huerfanos nunca lo toque.
+const restoreContext = new AsyncLocalStorage();
 
 // No symlink in any existing component of the path, the path itself
 // included: a linked root or parent would silently move the session
@@ -455,6 +471,160 @@ class RemoteAuth extends BaseAuthStrategy {
         }
     }
 
+    // Un restore que llega con otro en curso rechaza nombrado; la
+    // recuperacion sola (arranque, logout) espera su turno, porque
+    // dos disconnect solapados o un logout durante un restore deben
+    // asentarse en serie, no morir ni borrar a medias. La espera es
+    // acotada: un candado vivo que no se suelta en 15 minutos es el
+    // mismo error nombrado, nunca un cuelgue sin fin.
+    async withRestoreLock(fn, esperar = false) {
+        const lockPath = `${this.userDataDir}.rhodiz-restore.lock`;
+        const enCurso = restoreContext.getStore();
+        if (enCurso &amp;&amp; enCurso.lockPath === lockPath) return fn();
+        await refuseSymlinks(this.dataPath);
+        await refuseSymlinks(this.userDataDir);
+        await fs.promises.mkdir(this.dataPath, {
+            recursive: true,
+            mode: 0o700,
+        });
+        const token = randomUUID();
+        const temporal = path.join(this.dataPath, `.rhodiz-lock-${token}`);
+        await fs.promises.writeFile(
+            temporal,
+            JSON.stringify({ pid: process.pid, host: os.hostname(), token }),
+            { mode: 0o600, flag: 'wx' },
+        );
+        try {
+            const limite = Date.now() + 15 * 60 * 1000;
+            for (;;) {
+                try {
+                    await fs.promises.link(temporal, lockPath);
+                    break;
+                } catch (e) {
+                    if (e.code !== 'EEXIST') throw e;
+                    if (await this.retiraCandadoMuerto(lockPath)) continue;
+                    if (!esperar || Date.now() > limite) {
+                        throw new Error(
+                            'RemoteAuth: another restore is already in ' +
+                                `progress for ${this.userDataDir}`,
+                        );
+                    }
+                    await new Promise((r) => setTimeout(r, 25));
+                }
+            }
+        } finally {
+            await fs.promises.rm(temporal, { force: true });
+        }
+        try {
+            return await restoreContext.run(
+                { lockPath, staging: new Set() },
+                fn,
+            );
+        } finally {
+            // Solo se suelta el candado propio: si el token ya no es
+            // el nuestro, ese candado es de otro restore.
+            const dueno = await fs.promises
+                .readFile(lockPath, 'utf8')
+                .then((t) => JSON.parse(t))
+                .catch(() => null);
+            if (dueno &amp;&amp; dueno.token === token) {
+                await fs.promises.rm(lockPath, { force: true });
+            }
+        }
+    }
+
+    // true si el candado que estorbaba ya no esta (era de un proceso
+    // muerto de esta maquina o desaparecio); false si hay un restore
+    // vivo. Un candado symlink, especial o ilegible se rechaza con
+    // nombre, y el de otra maquina no se juzga desde aqui.
+    async retiraCandadoMuerto(lockPath) {
+        const st = await fs.promises.lstat(lockPath).catch(() => null);
+        if (!st) return true;
+        if (!st.isFile()) {
+            throw new Error(
+                `RemoteAuth: refusing symlink or special restore lock ${lockPath}`,
+            );
+        }
+        let dueno;
+        try {
+            dueno = JSON.parse(await fs.promises.readFile(lockPath, 'utf8'));
+        } catch {
+            dueno = null;
+        }
+        if (
+            !dueno ||
+            !Number.isSafeInteger(dueno.pid) ||
+            typeof dueno.host !== 'string' ||
+            typeof dueno.token !== 'string'
+        ) {
+            throw new Error(
+                `RemoteAuth: refusing unreadable restore lock ${lockPath}`,
+            );
+        }
+        if (dueno.host !== os.hostname()) return false;
+        try {
+            process.kill(dueno.pid, 0);
+            return false;
+        } catch (e) {
+            if (e.code !== 'ESRCH') return false;
+        }
+        // Muerto: se aparta por rename (solo un recuperador lo logra)
+        // y se reverifica el token, por si entre la lectura y el
+        // rename nacio el candado vivo de otro restore.
+        const apartado = `${lockPath}.stale-${randomUUID()}`;
+        try {
+            await fs.promises.rename(lockPath, apartado);
+        } catch {
+            return true;
+        }
+        const real = await fs.promises
+            .readFile(apartado, 'utf8')
+            .then((t) => JSON.parse(t))
+            .catch(() => null);
+        if (!real || real.token !== dueno.token) {
+            await fs.promises.link(apartado, lockPath).catch(() => {});
+            await fs.promises.rm(apartado, { force: true });
+            return false;
+        }
+        await fs.promises.rm(apartado, { force: true });
+        return true;
+    }
+
+    // AUT-2: un corte durante la extraccion o el flip dejaba un
+    // .rhodiz-extract-* con la sesion completa y sin poda. Bajo el
+    // candado se podan los huerfanos de ESTA sesion (nombre nuevo y
+    // el legado sin sesion, que el codigo nuevo ya no crea): nunca
+    // el staging vivo, ni el de otra sesion, ni la sesion ni los
+    // hermanos legitimos del flip, y un symlink con pinta de
+    // huerfano pierde el enlace, jamas su destino.
+    async podaHuerfanosExtraccion() {
+        const propio = `.rhodiz-extract-${path.basename(this.userDataDir)}.`;
+        const vivo = restoreContext.getStore()?.staging;
+        const entradas = await fs.promises
+            .readdir(this.dataPath)
+            .catch(() => []);
+        for (const nombre of entradas) {
+            if (
+                !nombre.startsWith(propio) &amp;&amp;
+                !/^\.rhodiz-extract-[A-Za-z0-9]{6}$/.test(nombre)
+            ) {
+                continue;
+            }
+            const completo = path.join(this.dataPath, nombre);
+            if (vivo &amp;&amp; vivo.has(completo)) continue;
+            const st = await fs.promises.lstat(completo).catch(() => null);
+            if (!st) continue;
+            if (st.isSymbolicLink()) {
+                await fs.promises.unlink(completo);
+            } else if (st.isDirectory()) {
+                await fs.promises.rm(completo, {
+                    recursive: true,
+                    force: true,
+                });
+            }
+        }
+    }
+
     // Panel A1-5: settle a restore flip interrupted by a crash.
     // Siblings of userDataDir, on the same filesystem, so every
     // step is a rename: .rhodiz-incoming only ever holds a session
@@ -465,6 +635,14 @@ class RemoteAuth extends BaseAuthStrategy {
     // never produces is not guessed at.
     async recoverInterruptedRestore() {
         if (!this.userDataDir) return;
+        return this.withRestoreLock(
+            () => this.recoverInterruptedRestoreOnce(),
+            true,
+        );
+    }
+
+    async recoverInterruptedRestoreOnce() {
+        await this.podaHuerfanosExtraccion();
         const incoming = `${this.userDataDir}.rhodiz-incoming`;
         const previous = `${this.userDataDir}.rhodiz-previous`;
         await refuseSymlinks(this.dataPath);
@@ -509,6 +687,10 @@ class RemoteAuth extends BaseAuthStrategy {
     }
 
     async extractRemoteSession() {
+        return this.withRestoreLock(() => this.extractRemoteSessionOnce());
+    }
+
+    async extractRemoteSessionOnce() {
         // Round 3: the previous session is never deleted before the
         // remote archive is downloaded and fully validated.
         // unCompressSession extracts to private staging and only a
@@ -684,6 +866,12 @@ class RemoteAuth extends BaseAuthStrategy {
     }
 
     async unCompressSession(compressedSessionPath) {
+        return this.withRestoreLock(() =>
+            this.unCompressSessionOnce(compressedSessionPath),
+        );
+    }
+
+    async unCompressSessionOnce(compressedSessionPath) {
         // Extraccion propia contenida, no unzipper.Extract a ciegas:
         // entradas absolutas, con .. o backslash, symlinks y especiales
         // se omiten; duplicados, CRC incorrecto, tamano real distinto
@@ -705,9 +893,16 @@ class RemoteAuth extends BaseAuthStrategy {
             recursive: true,
             mode: 0o700,
         });
-        const staging = await fs.promises.mkdtemp(
-            path.join(this.dataPath, '.rhodiz-extract-'),
+        // AUT-2: el staging lleva su sesion en el nombre, para que
+        // la poda de huerfanos de una sesion nunca toque el staging
+        // vivo de otra que restaura a la vez en el mismo dataPath.
+        let staging = await fs.promises.mkdtemp(
+            path.join(
+                this.dataPath,
+                `.rhodiz-extract-${path.basename(this.userDataDir)}.`,
+            ),
         );
+        restoreContext.getStore()?.staging.add(staging);
         try {
             for (const { entry, isDir, parts } of plan) {
                 const dest = path.join(staging, ...parts);
@@ -760,24 +955,33 @@ class RemoteAuth extends BaseAuthStrategy {
                 }
                 await fs.promises.chmod(dest, 0o600);
             }
+            // Panel A1-5: the flip itself is crash-safe, not only the
+            // extraction. The complete, validated staging is renamed to
+            // the deterministic incoming sibling and the same recovery
+            // that runs at every start settles it: old session aside,
+            // incoming in place, old removed. A power cut between any
+            // two steps leaves a state recoverInterruptedRestore()
+            // finishes, never a missing or half session.
+            await this.recoverInterruptedRestore();
+            await fs.promises.rename(
+                staging,
+                `${this.userDataDir}.rhodiz-incoming`,
+            );
+            staging = null;
+            await this.recoverInterruptedRestore();
+            await fs.promises.unlink(compressedSessionPath);
         } catch (e) {
-            await fs.promises.rm(staging, { recursive: true, force: true });
+            // AUT-2: la limpieza cubre tambien el flip, no solo la
+            // extraccion; si el staging ya es el incoming legitimo
+            // no se toca, que de el se encarga la recuperacion.
+            if (staging) {
+                await fs.promises.rm(staging, {
+                    recursive: true,
+                    force: true,
+                });
+            }
             throw e;
         }
-        // Panel A1-5: the flip itself is crash-safe, not only the
-        // extraction. The complete, validated staging is renamed to
-        // the deterministic incoming sibling and the same recovery
-        // that runs at every start settles it: old session aside,
-        // incoming in place, old removed. A power cut between any
-        // two steps leaves a state recoverInterruptedRestore()
-        // finishes, never a missing or half session.
-        await this.recoverInterruptedRestore();
-        await fs.promises.rename(
-            staging,
-            `${this.userDataDir}.rhodiz-incoming`,
-        );
-        await this.recoverInterruptedRestore();
-        await fs.promises.unlink(compressedSessionPath);
     }
 
     async copyByRequiredDirs(from, to) {

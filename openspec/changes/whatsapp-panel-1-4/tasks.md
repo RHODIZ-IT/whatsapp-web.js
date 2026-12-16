@@ -223,6 +223,25 @@
       cachear un rechazo. Candidato nuevo para automator distinto
       sobre todo af000e7..cabeza; 3.1 y 3.2 siguen sin marcar y nada
       certificado.
+- [x] 2.28 Automator Paso 1 distinto 22:55 NO PROCEDE (AUT-1 y AUT-2)
+      y remediacion del autor en VM105, de raiz: reqOptions se
+      normaliza en Node a una forma que sobrevive a la serializacion
+      de puppeteer/CDP (Headers enteras sin pisar el accept por
+      defecto, cuerpo string/URLSearchParams/binario/Blob, signal
+      con puente de cancelacion real a la pagina y lo no soportado
+      rechazado con nombre; contrato y tipo estrechados a ese
+      subconjunto honesto de RequestInit), restore de RemoteAuth
+      con exclusion real entre instancias y procesos por
+      userDataDir (error nombrado si otro restore esta en curso,
+      candado de un proceso muerto recuperable), limpieza del
+      staging tambien en el flip y poda segura de huerfanos de
+      extraccion sin tocar sesion viva, hermanos legitimos ni el
+      destino de un symlink, y huecos de test nombrados que quepan
+      (allowlist video/x-hls por comportamiento, guarda CI
+      453-522, zip symlink en extract, catch del intervalo de
+      backup). Candidato nuevo para automator distinto otra vez
+      sobre todo af000e7..cabeza; 3.1 y 3.2 siguen sin marcar y nada
+      certificado.
 - [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo

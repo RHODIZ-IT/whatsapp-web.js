@@ -49,6 +49,12 @@ se toca sin Flujo completo, CI exacta y ruta real.
   flip de restore recuperable y loadPuppeteer sin cachear un rechazo.
   La matriz unica del automator distinto sobre todo el diff (A1-1,
   3.1) no se finge aqui: es de otro agente sobre la cabeza nueva.
+- Automator Paso 1 distinto (2026-12-15 22:55) NO PROCEDE, AUT-1 y
+  AUT-2, y remediacion del autor (2.28): reqOptions normalizado en
+  Node con puente de cancelacion real y contrato estrechado honesto,
+  restore con exclusion entre instancias y procesos, limpieza del
+  flip y poda de huerfanos, y huecos de test nombrados cerrados. El
+  automator distinto otra vez sobre todo el diff no se finge aqui.
 - Pendiente: automator distinto sobre todo af000e7..cabeza, revision
   focalizada, panel 4, Opi, CI vigilada y puerta de produccion con
   sesion real. Nada certificado.
@@ -87,7 +93,13 @@ laterales escondidos.
   leidos y no el texto de Content-Length, y el nombre remoto sale
   saneado a un segmento escribible (255 bytes, Windows y reservados
   incluidos) en vez de crudo; el `filename` explicito del llamador
-  sigue siendo suyo.
+  sigue siendo suyo. AUT-1: `MediaRequestOptions` ya no extiende
+  RequestInit entero, es su subconjunto serializable (escalares,
+  HeadersInit entero con el accept por defecto solo rellenando el
+  hueco, cuerpo string/URLSearchParams/binario/Blob y signal con
+  puente de cancelacion real a la pagina); FormData, streams, duplex,
+  dispatcher y demas claves fuera del contrato rechazan con nombre en
+  vez de perderse en silencio al cruzar a la pagina.
 - RemoteWebCache: deadline y tope de 64 MiB por defecto, respuesta
   vacia no es una version, `{version}` escapada y errores dentro del
   contrato strict en vez de excepciones crudas.
@@ -110,7 +122,12 @@ laterales escondidos.
   vuelo asiente; `rmMaxRetries` validado de 0 a 1000 e intervalos
   acotados; `tempDir` queda como propiedad de compatibilidad sin uso; y
   el restore deja hermanos `.rhodiz-incoming`/`.rhodiz-previous` solo
-  mientras el flip o su recuperacion los necesitan.
+  mientras el flip o su recuperacion los necesitan. AUT-2: un restore
+  por userDataDir entre instancias y procesos (candado fichero con su
+  dueno dentro; el segundo recibe un error nombrado y el candado de un
+  proceso muerto de esta maquina se recupera), el staging lleva su
+  sesion en el nombre y los huerfanos de extraccion de esa sesion se
+  podan en la recuperacion.
 - Repo y CI, sin efecto en el consumidor: gobierno cerrado por hash
   (actualizar lock, configs, workflows o hooks exige actualizar la
   guarda a proposito en el mismo cambio), cobertura --per-file y docs

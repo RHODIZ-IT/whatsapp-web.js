@@ -362,6 +362,36 @@ ledger automatico.
 - Nada certificado: automator distinto sobre todo el diff, focalizada,
   panel 4, Opi, CI exacta y sesion real siguen pendientes.
 
+## Automator Paso 1 AUT (2026-12-15 22:55, distinto NO PROCEDE)
+
+- AUT-1: `MediaRequestOptions extends RequestInit` prometia signal y
+  Headers que la ruta con cliente no cumplia (CDP los serializa a {}:
+  todo signal moria en la pagina y una instancia Headers se perdia en
+  silencio, credencial incluida, pisando el accept). De raiz:
+  normalizacion en Node a la forma serializable, puente de
+  cancelacion real con la razon exacta del llamador, contrato y tipo
+  estrechados al subconjunto que las dos rutas cumplen y lo demas
+  rechazado con nombre. El test del repo serializa funcion y
+  argumentos como CDP; Chromium real local queda en la evidencia del
+  autor, no en la suite del repo (el arnes del repo no lanza
+  navegadores en test:rhodiz; la E2E instalada es su puerta).
+- AUT-2: dos restores sobre el mismo userDataDir nunca mezclaban, pero
+  uno podia rechazar con ENOTEMPTY crudo y dejar un staging con la
+  sesion completa sin poda. De raiz: candado por userDataDir entre
+  instancias y procesos con error nombrado y recuperacion del muerto,
+  limpieza tambien en el flip, staging con su sesion en el nombre y
+  poda segura de huerfanos.
+- Huecos de test cerrados: allowlist video/x-hls por comportamiento,
+  guarda CI 453-522, zip symlink en extract y catch del intervalo de
+  backup. Quedan nombrados para la matriz, sin inflar este frente: el
+  tamano de entrada en streaming ya cortado por el meter y el cierre
+  de handle ante una carrera de nlink (carreras del sistema de
+  ficheros no reproducibles en un test honesto), la omitida de partes
+  vacias, ci-guard directorio ausente y main con errores, docs symlink
+  en ref y generate destructivo, y las salidas defensivas del saneado.
+- Nada certificado: automator distinto otra vez sobre todo el diff,
+  1.5, focalizada, panel 4, Opi, CI exacta y sesion real pendientes.
+
 ## Cambios de contrato aceptados
 
 No es un cambio sin cambio: la superficie publica conserva sus nombres,
@@ -387,7 +417,13 @@ laterales escondidos.
   leidos y no el texto de Content-Length, y el nombre remoto sale
   saneado a un segmento escribible (255 bytes, Windows y reservados
   incluidos) en vez de crudo; el `filename` explicito del llamador
-  sigue siendo suyo.
+  sigue siendo suyo. AUT-1: `MediaRequestOptions` ya no extiende
+  RequestInit entero, es su subconjunto serializable (escalares,
+  HeadersInit entero con el accept por defecto solo rellenando el
+  hueco, cuerpo string/URLSearchParams/binario/Blob y signal con
+  puente de cancelacion real a la pagina); FormData, streams, duplex,
+  dispatcher y demas claves fuera del contrato rechazan con nombre en
+  vez de perderse en silencio al cruzar a la pagina.
 - RemoteWebCache: deadline y tope de 64 MiB por defecto, respuesta
   vacia no es una version, `{version}` escapada y errores dentro del
   contrato strict en vez de excepciones crudas.
@@ -410,7 +446,12 @@ laterales escondidos.
   vuelo asiente; `rmMaxRetries` validado de 0 a 1000 e intervalos
   acotados; `tempDir` queda como propiedad de compatibilidad sin uso; y
   el restore deja hermanos `.rhodiz-incoming`/`.rhodiz-previous` solo
-  mientras el flip o su recuperacion los necesitan.
+  mientras el flip o su recuperacion los necesitan. AUT-2: un restore
+  por userDataDir entre instancias y procesos (candado fichero con su
+  dueno dentro; el segundo recibe un error nombrado y el candado de un
+  proceso muerto de esta maquina se recupera), el staging lleva su
+  sesion en el nombre y los huerfanos de extraccion de esa sesion se
+  podan en la recuperacion.
 - Repo y CI, sin efecto en el consumidor: gobierno cerrado por hash
   (actualizar lock, configs, workflows o hooks exige actualizar la
   guarda a proposito en el mismo cambio), cobertura --per-file y docs
