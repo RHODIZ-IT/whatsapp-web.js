@@ -478,6 +478,33 @@ ledger automatico.
   panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
   npm audit pendientes.
 
+## H1-H2 (2026-12-16, automator distinto NO PROCEDE sobre 40f1c004)
+
+- H1 OPEN/CONFIRMED bloqueante en `40f1c004`: la guarda G fijaba el
+  dia de hoy. El test real exigia 3.1 sin marcar y los casos G2-G4
+  partian de literales sin marcar, asi que la progresion legitima
+  sobre los documentos reales era roja en los tres puntos y asentar
+  un PROCEDE marcando 3.1 exigia tocar el test en el mismo cambio:
+  candidato nuevo que invalida el barrido que se asienta, en
+  circulo. H2 OPEN/CONFIRMED menor: los cuatro documentos reales en
+  CRLF pasaban el parser y los sellos pero tumbaban 3 subtests,
+  porque los helpers asumian LF y sus reemplazos eran no-ops; la
+  guarda F1, hermana, tampoco normalizaba los saltos de linea.
+- Correccion del autor (2.33), sin cierre unilateral: test real
+  solo de coherencia, casos derivados de una base conocida
+  construida desde el estado real sea cual sea, lineas de tasks
+  derivadas y no literales, normalizacion a LF al leer en G y en
+  F1, y `correccion-h.test.js`, que corre las guardas G y F1 reales
+  enteras sobre mini-arboles en cada punto legitimo, en CRLF y en
+  CR, con la contradiccion como control rojo en LF y en CRLF. Los
+  sellos se actualizan a proposito por esta historia; el sello no
+  sustituye la revision de ese texto. Verificacion de H1-H2 en
+  manos del automator distinto sobre la cabeza nueva; 3.1 sin
+  marcar, porque sin su PROCEDE no cabe marcarla.
+- Nada certificado: automator distinto otra vez, 1.5, focalizada,
+  panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
+  npm audit pendientes.
+
 ## Cambios de contrato aceptados
 
 No es un cambio sin cambio: la superficie publica conserva sus nombres,

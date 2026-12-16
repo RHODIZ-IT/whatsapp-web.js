@@ -11,6 +11,11 @@
 // texto nuevo, con la redaccion que sea, no entra sin actualizar
 // el sello a proposito en el mismo cambio, y el sello no sustituye
 // la revision de ese texto: el parser nombra la causa antes.
+// H1/H2 (2026-12-16): esta guarda fijaba el dia de hoy y sus helpers
+// asumian LF. Ahora el test real solo juzga coherencia, los casos
+// parten de una base conocida derivada del estado real sea cual sea
+// y los documentos se normalizan a LF al leerlos; correccion-h
+// corre esta guarda real entera en cada punto legitimo y en CRLF/CR.
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -34,10 +39,10 @@ const SECCIONES = [
 // cualquier historia nueva; no se regeneran para tapar un rojo.
 const SELLOS = {
     proposal:
-        'dcd5143d7a6505988370735678a4c120c9dbbd3218f31066a1ce255704bc004a',
-    tasks: 'd0290d413d007987599928b1209d5b18351b2583600226ca83551c921944a902',
-    spec: '6d8402a33ac8528ef9d9c60f337d13dbb23662aeb339d89e53349b2be907a269',
-    ledger: '41076de7b7fce4f798dc5166df5e667e66b2dc7d201a1d57ff138dedfd150d20',
+        '88b93b468d20bee31d9cab19a62f5b859a077a4a21b44ed34fe44e99e8088d55',
+    tasks: '3253959c13b8cb0ab0dc61de8fa8209c636087af9ef5d8179d83edcc191746d3',
+    spec: 'd0f25ae2d69279ab63c90e0f43bb012e85d0a4ae72e646c867a3d0c52febb7f1',
+    ledger: 'd09c10d116ae0a33ce675f061ad6131bfe621fbf764508760e34676f42283a55',
 };
 const VOCABULARIO =
     /\bestado vigente\b|\bpendientes?\b|\bhech[oa]s?\b|\bpor hacer\b|\bsin hacer\b|\bfalta(?:n|ntes?)?\b|\bcompletad[oa]s?\b|\bterminad[oa]s?\b|\ben (?:marcha|curso|progreso|espera)\b|\baprobad[oa]s?\b|\bcertificad[oa]s?\b|\bmarcad[oa]s?\b|\bsin marcar\b|\bpending\b|\bdone\b|\bto[- ]do\b|\bcompleted?\b|\bfinished\b|\bin progress\b|\bapproved\b|\bcertified\b|\bunchecked\b|\bchecked\b|\bopen\b|\bclosed\b|\btodavia no\b|\baun no\b/;
@@ -179,12 +184,16 @@ function erroresCierre(documentos) {
 }
 
 const BASE = 'openspec/changes/whatsapp-panel-1-4/';
-const REALES = {
-    proposal: fs.readFileSync(`${BASE}proposal.md`, 'utf8'),
-    tasks: fs.readFileSync(`${BASE}tasks.md`, 'utf8'),
-    spec: fs.readFileSync(`${BASE}specs/ci-dependencias-docs/spec.md`, 'utf8'),
-    ledger: fs.readFileSync('tools/rhodiz/LEDGER.md', 'utf8'),
-};
+// H2: a LF al leer, para que helpers y literales de linea juzguen
+// igual un arbol en CRLF o CR que uno en LF.
+const REALES = Object.fromEntries(
+    Object.entries({
+        proposal: `${BASE}proposal.md`,
+        tasks: `${BASE}tasks.md`,
+        spec: `${BASE}specs/ci-dependencias-docs/spec.md`,
+        ledger: 'tools/rhodiz/LEDGER.md',
+    }).map(([k, f]) => [k, sinCrlf(fs.readFileSync(f, 'utf8'))]),
+);
 
 // El unico movimiento libre: casillas y estado, a la vez.
 function progresion(
@@ -216,7 +225,12 @@ function progresion(
         ),
     };
 }
-const antesDelEstado = (texto, docs = REALES) => ({
+// H1: base conocida (todo pendiente) construida desde el estado
+// real sea cual sea. Los casos mutan esta base, nunca el dia de hoy,
+// asi que marcar 3.1, 3.2 o 3.3 no convierte ningun reemplazo en
+// no-op ni exige tocar este test en el cambio que los marca.
+const CONOCIDOS = progresion();
+const antesDelEstado = (texto, docs = CONOCIDOS) => ({
     ...docs,
     proposal: docs.proposal.replace(
         '- Estado vigente:',
@@ -224,18 +238,19 @@ const antesDelEstado = (texto, docs = REALES) => ({
     ),
 });
 const enImpact = (texto) => ({
-    ...REALES,
-    proposal: REALES.proposal.replace(
+    ...CONOCIDOS,
+    proposal: CONOCIDOS.proposal.replace(
         '\n## Impact\n\n',
         `\n## Impact\n\n${texto}\n\n`,
     ),
 });
-const conTasks = (tasks) => ({ ...REALES, tasks });
+const conTasks = (tasks) => ({ ...CONOCIDOS, tasks });
 
-test('G: el OpenSpec real pasa y 3.1 sigue sin marcar', () => {
+test('G: el OpenSpec real es coherente en cualquier punto', () => {
+    // H1: solo coherencia; ningun punto del cierre se fija aqui.
     assert.deepEqual(erroresCierre(REALES), []);
-    assert.match(REALES.tasks, /^- \[ \] 3\.1 /m);
     assert.match(REALES.ledger, /## G1-G4 \(2026-12-16/);
+    assert.match(REALES.ledger, /## H1-H2 \(2026-12-16/);
 });
 
 test('G: casillas y estado se mueven juntos en cualquier punto', () => {
@@ -305,13 +320,13 @@ test('G1: los escapes del automator y sus variantes son rojos', () => {
         [antesDelEstado('1. Pendiente.\n'), /linea no canonica/],
         [antesDelEstado('Pendiente suelto.\n'), /linea no canonica/],
         [
-            { ...REALES, proposal: `${REALES.proposal}\n## Extra\n` },
+            { ...CONOCIDOS, proposal: `${CONOCIDOS.proposal}\n## Extra\n` },
             /secciones de proposal/,
         ],
         [
             {
-                ...REALES,
-                proposal: REALES.proposal.replace(
+                ...CONOCIDOS,
+                proposal: CONOCIDOS.proposal.replace(
                     '## What Changes',
                     '## Cambios',
                 ),
@@ -320,8 +335,8 @@ test('G1: los escapes del automator y sus variantes son rojos', () => {
         ],
         [
             {
-                ...REALES,
-                proposal: REALES.proposal.replace(
+                ...CONOCIDOS,
+                proposal: CONOCIDOS.proposal.replace(
                     '\n\n## Impact',
                     '\n- Nota (2026-12-16): historia.\n\n## Impact',
                 ),
@@ -329,11 +344,11 @@ test('G1: los escapes del automator y sus variantes son rojos', () => {
             /no es el ultimo bullet/,
         ],
         [antesDelEstado('- Estado vigente: copia vieja.\n'), /x2/],
-        [{ ...REALES, proposal: 'texto sin titulos\n' }, /secciones/],
+        [{ ...CONOCIDOS, proposal: 'texto sin titulos\n' }, /secciones/],
         [
             {
-                ...REALES,
-                proposal: REALES.proposal.replace(
+                ...CONOCIDOS,
+                proposal: CONOCIDOS.proposal.replace(
                     /## What Changes\n[\s\S]*?(?=\n## Impact\n)/,
                     '## What Changes\n',
                 ),
@@ -346,32 +361,35 @@ test('G1: los escapes del automator y sus variantes son rojos', () => {
 });
 
 test('G2-G4: casillas, orden fisico y textos pineados', () => {
-    const linea31 =
-        '- [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.\n';
-    const linea32 =
-        '- [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.\n';
+    // Lineas derivadas de la base conocida, no literales del dia.
+    const linea = (id) =>
+        CONOCIDOS.tasks.match(
+            new RegExp(`^- \\[ \\] ${id.replace('.', '\\.')} .*\\n`, 'm'),
+        )[0];
+    const linea31 = linea('3.1');
+    const linea32 = linea('3.2');
     const casos = [
         // G2: duplicada con cualquier marcador, sufijo o extra.
-        [conTasks(`${REALES.tasks}  - [x] 3.1 hecho\n`), /duplicada 3\.1/],
-        [conTasks(`${REALES.tasks}* [x] 3.1 hecho\n`), /duplicada 3\.1/],
-        [conTasks(`${REALES.tasks}> - [x] 3.1 hecho\n`), /duplicada 3\.1/],
-        [conTasks(`${REALES.tasks}1. [x] 3.1 hecho\n`), /duplicada 3\.1/],
-        [conTasks(`${REALES.tasks}- [x] 3.1a extra\n`), /no esperado 3\.1a/],
-        [conTasks(`${REALES.tasks}- [ ] 3.4 inventado\n`), /no esperado/],
-        [conTasks(`${REALES.tasks}☑ 3.1 hecho\n`), /casilla unicode/],
+        [conTasks(`${CONOCIDOS.tasks}  - [x] 3.1 hecho\n`), /duplicada 3\.1/],
+        [conTasks(`${CONOCIDOS.tasks}* [x] 3.1 hecho\n`), /duplicada 3\.1/],
+        [conTasks(`${CONOCIDOS.tasks}> - [x] 3.1 hecho\n`), /duplicada 3\.1/],
+        [conTasks(`${CONOCIDOS.tasks}1. [x] 3.1 hecho\n`), /duplicada 3\.1/],
+        [conTasks(`${CONOCIDOS.tasks}- [x] 3.1a extra\n`), /no esperado 3\.1a/],
+        [conTasks(`${CONOCIDOS.tasks}- [ ] 3.4 inventado\n`), /no esperado/],
+        [conTasks(`${CONOCIDOS.tasks}☑ 3.1 hecho\n`), /casilla unicode/],
         [
-            conTasks(REALES.tasks.replace('- [ ] 3.1', '- [X] 3.1')),
+            conTasks(CONOCIDOS.tasks.replace('- [ ] 3.1', '- [X] 3.1')),
             /marca invalida/,
         ],
         [
-            conTasks(REALES.tasks.replace('- [ ] 3.1', '  - [ ] 3.1')),
+            conTasks(CONOCIDOS.tasks.replace('- [ ] 3.1', '  - [ ] 3.1')),
             /no canonica 3\.1/,
         ],
-        [conTasks(REALES.tasks.replace(linea32, '')), /falta casilla 3\.2/],
+        [conTasks(CONOCIDOS.tasks.replace(linea32, '')), /falta casilla 3\.2/],
         // G3: orden fisico, y paso hecho tras uno pendiente.
         [
             conTasks(
-                REALES.tasks.replace(linea31 + linea32, linea32 + linea31),
+                CONOCIDOS.tasks.replace(linea31 + linea32, linea32 + linea31),
             ),
             /orden fisico de tasks: 3\.2 3\.1 3\.3/,
         ],
@@ -386,7 +404,7 @@ test('G2-G4: casillas, orden fisico y textos pineados', () => {
             ),
             /3\.1: tasks dice hecho y proposal pendiente/,
         ],
-        [conTasks(`${REALES.tasks}\n3.1 ya esta.\n`), /sello de tasks/],
+        [conTasks(`${CONOCIDOS.tasks}\n3.1 ya esta.\n`), /sello de tasks/],
         // G4: descripcion que contradice su estado, clausulas y
         // ledger/spec sin pinear.
         [
@@ -437,8 +455,8 @@ test('G2-G4: casillas, orden fisico y textos pineados', () => {
         ],
         [
             {
-                ...REALES,
-                ledger: REALES.ledger.replace(
+                ...CONOCIDOS,
+                ledger: CONOCIDOS.ledger.replace(
                     '## F1 (2026-12-16, focalizada NO PROCEDE a panel)',
                     '## F1 (2026-12-16, focalizada NO PROCEDE a panel)\n\n' +
                         '3.1 marcado y panel en marcha.',
@@ -447,7 +465,7 @@ test('G2-G4: casillas, orden fisico y textos pineados', () => {
             /sello de ledger/,
         ],
         [
-            { ...REALES, spec: `${REALES.spec}\n3.1 puede saltarse.\n` },
+            { ...CONOCIDOS, spec: `${CONOCIDOS.spec}\n3.1 puede saltarse.\n` },
             /sello de spec/,
         ],
     ];

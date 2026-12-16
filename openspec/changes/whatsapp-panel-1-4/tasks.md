@@ -290,6 +290,18 @@
       del automator y variantes propias en rojo antes. Candidato
       nuevo para automator distinto otra vez sobre todo
       af000e7..cabeza; 3.1 sin marcar y nada certificado.
+- [x] 2.33 H1/H2 del automator distinto 2026-12-16 14:14-14:21
+      NO PROCEDE sobre `40f1c004` (la guarda G fijaba el dia de hoy
+      e impedia marcar 3.1 sin tocar el test, en circulo, y CRLF
+      real tumbaba 3 subtests por helpers que asumian LF) y
+      remediacion del autor en VM105, de raiz: test real solo de
+      coherencia, casos derivados de una base conocida sea cual sea
+      el punto del cierre, normalizacion a LF al leer en las
+      guardas G y F1, y test que corre las guardas reales enteras
+      en cada punto legitimo y en CRLF y CR con control rojo de
+      contradiccion; tests rojos con nombre sobre `40f1c004` antes.
+      Candidato nuevo para automator distinto otra vez sobre todo
+      af000e7..cabeza; 3.1 sin marcar y nada certificado.
 - [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo

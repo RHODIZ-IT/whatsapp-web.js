@@ -366,7 +366,17 @@ ausente, duplicado, desordenado o contradictorio SHALL ser rojo en
 la suite nombrando la causa. Modificar el candidato
 invalida el cierre anterior y devuelve el frente al Paso 1, con la
 casilla del automator sin marcar hasta el barrido distinto sobre la
-cabeza nueva.
+cabeza nueva. Ningun test de cierre SHALL fijar
+el punto del cierre de un dia concreto: el test de los documentos
+reales SHALL juzgar solo coherencia, y los casos de las guardas
+SHALL derivarse de una base conocida construida desde el estado
+real sea cual sea, de modo que cada punto legitimo de la progresion
+(3.1 hecho, 3.1 y 3.2 hechos, y todo hecho sin «Nada certificado»)
+pase las guardas reales enteras sin tocar ningun test, mientras una
+contradiccion en cualquier punto sigue siendo roja. Los cuatro
+documentos del cierre en CRLF o CR SHALL juzgarse igual que en LF,
+helpers incluidos; un rojo por el arnes y no por el cierre es un
+defecto de la guarda.
 
 #### Scenario: Puerta incompleta
 
@@ -381,3 +391,11 @@ cabeza nueva.
   casilla 3.x se duplica, lleva sufijo o cambia el orden fisico, o
   una descripcion o el ledger contradicen su estado
 - **THEN** la suite falla nombrando la contradiccion
+
+#### Scenario: Cierre legitimo y saltos de linea
+
+- **WHEN** las casillas y el estado vigente se mueven juntos a
+  cualquier punto legitimo del cierre, o los cuatro documentos
+  llegan en CRLF o CR
+- **THEN** las guardas reales enteras pasan sin tocar ningun test,
+  y la misma progresion contradictoria sigue roja

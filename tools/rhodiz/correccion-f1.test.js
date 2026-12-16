@@ -5,7 +5,10 @@
 // proposal. De raiz: el cierre se dice una sola vez, como estado
 // vigente al final de What Changes, y este test lo cruza casilla a
 // casilla con 3.1/3.2/3.3. La historia fechada no se reescribe; lo que
-// no puede contradecirse es el estado vigente.
+// no puede contradecirse es el estado vigente. H2 (2026-12-16): los
+// saltos de linea se normalizan a LF antes de juzgar, para que CRLF
+// o CR no tumben la guarda por el arnes; correccion-h.test.js corre
+// esta guarda real entera en cada punto del cierre y en CRLF y CR.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const test = require('node:test');
@@ -18,7 +21,11 @@ const CLAVES = {
     3.3: /\bCI\b/,
 };
 
-function erroresEstado(tasks, proposal) {
+const sinCrlf = (texto) => texto.replace(/\r\n?/g, '\n');
+
+function erroresEstado(tasksCrudos, proposalCruda) {
+    const tasks = sinCrlf(tasksCrudos);
+    const proposal = sinCrlf(proposalCruda);
     const errores = [];
     const casillas = {};
     for (const m of tasks.matchAll(/^- \[(.)\] (3\.\d+)\b/gm)) {
