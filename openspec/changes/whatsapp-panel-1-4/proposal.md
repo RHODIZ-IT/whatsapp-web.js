@@ -80,6 +80,21 @@ se toca sin Flujo completo, CI exacta y ruta real.
   cierre anterior no se hereda: vuelta al Paso 1 y 3.1 sin marcar
   otra vez hasta el automator distinto sobre la cabeza nueva. El
   PROCEDE de `da2522e9` queda como historia, no como cierre vigente.
+- Automator distinto (2026-12-16 11:58-12:02) NO PROCEDE, G1-G4: la
+  guarda F1 solo cazaba el literal en columna 0 con su caja, asi que
+  el equivalente de F1 con otra redaccion, marcador o indentacion
+  pasaba; las casillas duplicadas o 3.1a y el orden fisico de tasks
+  no se juzgaban, y descripcion y asiento del ledger no estaban
+  pineados. Correccion del autor (2.32), de raiz y fail-closed:
+  estructura exacta de secciones y bullets, historia siempre
+  fechada, vocabulario de estado cerrado fuera de What Changes en
+  texto normalizado, casillas 3.x unicas con cualquier marcador o
+  indentacion y en orden fisico, descripciones del estado exactas,
+  y sellos SHA-256 de proposal, tasks, spec y ledger salvo las
+  casillas 3.1/3.2/3.3 y el bullet de estado, de modo que ningun
+  texto de estado nuevo, con la redaccion que sea, entra sin
+  actualizar el sello a proposito en el mismo cambio. 3.1 sigue
+  sin marcar hasta el automator distinto sobre la cabeza nueva.
 - Estado vigente: 3.1 automator distinto sobre todo af000e7..cabeza
   nueva: pendiente; 3.2 revision focalizada, panel 4 y Opi sobre
   cabeza exacta: pendiente; 3.3 push/PR, CI vigilada y puerta de

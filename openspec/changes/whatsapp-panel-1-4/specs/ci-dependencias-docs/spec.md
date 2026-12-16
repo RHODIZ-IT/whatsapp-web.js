@@ -352,9 +352,18 @@ autenticada de WhatsApp no se simula; ffmpeg real se acredita con un
 binario real o queda escrito como no acreditado. El estado del cierre
 SHALL decirse una sola vez como estado vigente en proposal, el ultimo
 de su seccion, y SHALL coincidir casilla a casilla con 3.1/3.2/3.3 de
-tasks, en orden y sin un paso hecho tras uno pendiente; un estado
-vigente ausente, duplicado o contradictorio, o un bullet suelto de
-pendientes, SHALL ser rojo en la suite. Modificar el candidato
+tasks, en orden y sin un paso hecho tras uno pendiente. La guarda
+SHALL ser fail-closed y no literal: estructura exacta de secciones y
+bullets, historia siempre fechada, vocabulario de estado cerrado
+fuera de What Changes sobre texto normalizado (caja, acentos, ancho
+completo y caracteres de formato incluidos), casillas 3.x unicas con
+cualquier marcador, indentacion o sufijo y en orden fisico en tasks,
+descripciones del estado exactas, y sellos SHA-256 de proposal,
+tasks, spec y ledger salvo las casillas 3.1/3.2/3.3 y el bullet de
+estado; ningun texto nuevo, con la redaccion que sea, SHALL entrar
+sin actualizar el sello a proposito en el mismo cambio, y un estado
+ausente, duplicado, desordenado o contradictorio SHALL ser rojo en
+la suite nombrando la causa. Modificar el candidato
 invalida el cierre anterior y devuelve el frente al Paso 1, con la
 casilla del automator sin marcar hasta el barrido distinto sobre la
 cabeza nueva.
@@ -367,6 +376,8 @@ cabeza nueva.
 #### Scenario: OpenSpec desactualizado
 
 - **WHEN** proposal dice pendiente un paso que tasks marca hecho, o
-  al reves, o el estado vigente falta, se duplica, se desordena o
-  convive con un bullet suelto de pendientes
+  al reves, con cualquier redaccion, marcador, indentacion, caja o
+  seccion, o el estado falta, se duplica o se desordena, o una
+  casilla 3.x se duplica, lleva sufijo o cambia el orden fisico, o
+  una descripcion o el ledger contradicen su estado
 - **THEN** la suite falla nombrando la contradiccion

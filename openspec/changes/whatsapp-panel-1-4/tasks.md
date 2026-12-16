@@ -277,6 +277,19 @@
       Paso 1: 3.1 sin marcar otra vez), asiento en el ledger y
       candidato nuevo para automator distinto otra vez sobre todo
       af000e7..cabeza; nada certificado.
+- [x] 2.32 G1-G4 del automator distinto 2026-12-16 11:58-12:02
+      NO PROCEDE sobre `e7f7308` (guarda F1 solo literal en columna
+      0/caja exacta, casillas duplicadas o 3.1a, orden fisico de
+      tasks sin juzgar y descripcion/ledger sin pinear) y
+      remediacion del autor en VM105, de raiz: estructura exacta,
+      historia fechada, vocabulario de estado cerrado fuera de
+      What Changes en texto normalizado, casillas 3.x unicas con
+      cualquier marcador o indentacion y en orden fisico,
+      descripciones exactas y sellos SHA-256 de proposal, tasks,
+      spec y ledger salvo casillas y estado; tests con los escapes
+      del automator y variantes propias en rojo antes. Candidato
+      nuevo para automator distinto otra vez sobre todo
+      af000e7..cabeza; 3.1 sin marcar y nada certificado.
 - [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo

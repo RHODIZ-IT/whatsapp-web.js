@@ -454,6 +454,30 @@ ledger automatico.
   panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
   npm audit pendientes.
 
+## G1-G4 (2026-12-16, automator distinto NO PROCEDE sobre e7f7308)
+
+- G1-G4 OPEN/CONFIRMED en `e7f7308`: 14 escapes de 21 sondas. La
+  guarda F1 solo cazaba el literal de pendientes en columna 0 con
+  su caja exacta y pasaba el equivalente de F1 con otra redaccion,
+  marcador, indentacion o seccion; una casilla 3.1 duplicada
+  indentada, con asterisco o con sufijo 3.1a se ignoraba; el orden
+  fisico 3.1/3.2/3.3 de tasks no se juzgaba; y la descripcion de
+  cada clausula y este asiento no estaban pineados.
+- Correccion del autor (2.32), sin cierre unilateral: estructura
+  exacta de secciones y bullets, historia siempre fechada,
+  vocabulario de estado cerrado fuera de What Changes sobre texto
+  normalizado, casillas 3.x unicas con cualquier marcador o
+  indentacion y en orden fisico, descripciones exactas y sellos
+  SHA-256 de proposal, tasks, spec y ledger salvo las casillas
+  3.1/3.2/3.3 y el bullet de estado. Historia nueva exige
+  actualizar el sello a proposito en el mismo cambio; el sello no
+  sustituye la revision de ese texto. Verificacion de G1-G4 en
+  manos del automator distinto sobre la cabeza nueva; 3.1 sin
+  marcar.
+- Nada certificado: automator distinto otra vez, 1.5, focalizada,
+  panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
+  npm audit pendientes.
+
 ## Cambios de contrato aceptados
 
 No es un cambio sin cambio: la superficie publica conserva sus nombres,
