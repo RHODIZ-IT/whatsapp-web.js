@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { Readable } from 'stream';
-import { RequestInit } from 'node-fetch';
+// RequestInit: global de Node >=22.12, tipos declarados en
+// @types/node (dependencia exacta); puerta tsc en CI.
 import * as puppeteer from 'puppeteer';
 import InterfaceController from './src/util/InterfaceController';
 
@@ -710,8 +711,7 @@ declare namespace WAWebJS {
          * @default undefined */
         evalOnNewDoc?: Function;
         /** Puppeteer launch options. View docs here: https://github.com/puppeteer/puppeteer/ */
-        puppeteer?: puppeteer.PuppeteerNodeLaunchOptions &
-            puppeteer.ConnectOptions;
+        puppeteer?: puppeteer.LaunchOptions & puppeteer.ConnectOptions;
         /** Determines how to save and restore sessions. Will use LegacySessionAuth if options.session is set. Otherwise, NoAuth will be used. */
         authStrategy?: AuthStrategy;
         /** The version of WhatsApp Web to use. Use options.webVersionCache to configure how the version is retrieved. */
@@ -772,6 +772,10 @@ declare namespace WAWebJS {
         type: 'remote';
         remotePath: string;
         strict?: boolean;
+        /** Hard deadline for the remote fetch, in milliseconds */
+        timeoutMs?: number;
+        /** Maximum response size in bytes (default 64 MiB) */
+        maxBytes?: number;
     }
 
     export interface NoWebCacheOptions {
@@ -1615,7 +1619,15 @@ declare namespace WAWebJS {
         client?: Client;
         filename?: string;
         unsafeMime?: boolean;
-        reqOptions?: RequestInit;
+        reqOptions?: MediaRequestOptions;
+    }
+
+    /** fetch options plus the bounded download contract */
+    export interface MediaRequestOptions extends RequestInit {
+        /** Maximum response size in bytes (0 = 256 MiB cap) */
+        size?: number;
+        /** Hard deadline for headers and body, in milliseconds */
+        timeoutMs?: number;
     }
 
     /** Common metadata for media attached to a message */

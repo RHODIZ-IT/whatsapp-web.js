@@ -21,10 +21,12 @@ jobs:
             issues: write
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v6
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
 
             - name: Parse issue form body
-              uses: stefanbuck/github-issue-parser@v3
+              uses: stefanbuck/github-issue-parser@cb6e97157cbf851e3a393ff8d57c93a484cc323f # v3
               id: parse
               with:
                   template-path: .github/ISSUE_TEMPLATE/01-bug_report.yml
@@ -47,7 +49,6 @@ jobs:
                   CHECKLIST: ${{ steps.parse.outputs.issueparser_checklist }}
               run: |
                   {
-                    echo 'body<<BODY_DELIMITER'
                     echo '## Issue Description'
                     echo "$DESCRIPTION"
                     echo ''
@@ -82,11 +83,20 @@ jobs:
                       echo '- [x] I have searched existing issues and confirmed this is not a duplicate.'
                       echo '- [x] I have verified this is a library issue, not a problem with my code.'
                     fi
-                    echo 'BODY_DELIMITER'
+                  } > "$RUNNER_TEMP/issue-body.md"
+                  DELIMITER="rhodiz_$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+                  if grep -qxF "$DELIMITER" "$RUNNER_TEMP/issue-body.md"; then
+                    echo 'delimitador presente en el cuerpo; se aborta' >&2
+                    exit 1
+                  fi
+                  {
+                    echo "body<<$DELIMITER"
+                    cat "$RUNNER_TEMP/issue-body.md"
+                    echo "$DELIMITER"
                   } >> "$GITHUB_OUTPUT"
 
             - name: Update issue body
-              uses: julien-deramond/update-issue-body@v1
+              uses: julien-deramond/update-issue-body@0cd723f2d6e07a1381afeb9a65e97ce1804e8ba2 # v1
               with:
                   issue-number: ${{ github.event.issue.number }}
                   body: ${{ steps.summary.outputs.body }}
@@ -107,6 +117,6 @@ jobs:
 
             - name: Add priority label
               if: steps.priority_label.outputs.label != ''
-              uses: actions-ecosystem/action-add-labels@v1
+              uses: actions-ecosystem/action-add-labels@18f1af5e3544586314bbe15c0273249c770b2daf # v1
               with:
                   labels: ${{ steps.priority_label.outputs.label }}

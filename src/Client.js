@@ -1,7 +1,8 @@
 'use strict';
 
 const EventEmitter = require('events');
-const puppeteer = require('puppeteer');
+// puppeteer es ESM y se carga perezoso con import() en initialize()
+// (src/util/Puppeteer.js): require() aqui disparaba ExperimentalWarning.
 
 const Util = require('./util/Util');
 const InterfaceController = require('./util/InterfaceController');
@@ -34,7 +35,7 @@ const {
     ScheduledEvent,
 } = require('./structures');
 const NoAuth = require('./authStrategies/NoAuth');
-const { exposeFunctionIfAbsent } = require('./util/Puppeteer');
+const { exposeFunctionIfAbsent, loadPuppeteer } = require('./util/Puppeteer');
 
 /**
  * Starting point for interacting with the WhatsApp Web API
@@ -93,11 +94,13 @@ class Client extends EventEmitter {
         this.authStrategy.setup(this);
 
         /**
-         * @type {puppeteer.Browser}
+         * Puppeteer Browser instance
+         * @type {object}
          */
         this.pupBrowser = null;
         /**
-         * @type {puppeteer.Page}
+         * Puppeteer Page instance
+         * @type {object}
          */
         this.pupPage = null;
 
@@ -492,11 +495,13 @@ class Client extends EventEmitter {
      */
     async initialize() {
         let /**
-             * @type {puppeteer.Browser}
+             * Puppeteer Browser instance
+             * @type {object}
              */
             browser,
             /**
-             * @type {puppeteer.Page}
+             * Puppeteer Page instance
+             * @type {object}
              */
             page;
 
@@ -504,6 +509,8 @@ class Client extends EventEmitter {
         page = null;
 
         await this.authStrategy.beforeBrowserInitialized();
+
+        const puppeteer = await loadPuppeteer();
 
         const puppeteerOpts = this.options.puppeteer;
         if (
@@ -802,7 +809,8 @@ class Client extends EventEmitter {
                     msg.subtype === 'change_number';
 
                 if (isParticipant || isContact) {
-                    /** @type {GroupNotification} object does not provide enough information about this event, so a @type {Message} object is used. */
+                    // A GroupNotification does not provide enough information about
+                    // this event, so a Message object is used.
                     const message = new Message(this, msg);
 
                     const newId = isParticipant ? msg.recipients[0] : msg.to;

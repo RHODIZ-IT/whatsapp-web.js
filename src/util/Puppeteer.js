@@ -20,4 +20,19 @@ async function exposeFunctionIfAbsent(page, name, fn) {
     await page.exposeFunction(name, fn);
 }
 
-module.exports = { exposeFunctionIfAbsent };
+let puppeteerPromise = null;
+
+/**
+ * Loads puppeteer (ESM) lazily with a dynamic import, so requiring the
+ * library never triggers Node's ExperimentalWarning for require() of an
+ * ES module. The same promise is shared by every caller.
+ * @returns {Promise<object>} The puppeteer default export
+ */
+function loadPuppeteer() {
+    if (!puppeteerPromise) {
+        puppeteerPromise = import('puppeteer').then((m) => m.default);
+    }
+    return puppeteerPromise;
+}
+
+module.exports = { exposeFunctionIfAbsent, loadPuppeteer };
