@@ -970,7 +970,9 @@ test('OpenSpec al dia sin estado stale', () => {
         /cobertura reproducible desde script guardado \(tools\/rhodiz,/,
     );
     assert.match(tasks, /2\.10/);
-    assert.match(tasks, /- \[ \] 3\.1/);
+    assert.match(tasks, /- \[x\] 3\.1/);
+    assert.match(tasks, /- \[ \] 3\.2/);
+    assert.match(tasks, /- \[ \] 3\.3/);
     const spec = read(
         'openspec/changes/whatsapp-panel-1-4/specs/ci-dependencias-docs/spec.md',
     );

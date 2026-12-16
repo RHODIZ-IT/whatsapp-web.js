@@ -268,7 +268,7 @@
       proposal y ledger honestos y Chromium real. Candidato nuevo
       para automator distinto otra vez sobre todo af000e7..cabeza;
       3.1, 3.2 y 3.3 siguen sin marcar y nada certificado.
-- [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
+- [x] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo
       si todo el Flujo pasa. Produccion y sesion real, puerta propia.
