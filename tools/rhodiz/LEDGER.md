@@ -289,3 +289,129 @@ ledger automatico.
   `ignoreBOM` conserva un BOM inicial como parte del nombre. La
   sesion autenticada y la CI exacta siguen sin acreditar y sin
   fingir.
+
+## Ronda 13 (2026-12-15, re-automator 16:31)
+
+- Nombre remoto: lo corto se re-juzga igual que lo cortado (nunca solo
+  extension, solo puntos ni colgando) y un `filename` mal formado
+  (basura tras las comillas o espacio sin comillas) no ocupa el sitio
+  del valido.
+- WebP RFC 9649 con los flags de VP8X cruzados con los chunks, ALPH
+  crudo de tamano exacto y P definido, dimensiones del bitstream
+  cruzadas con lienzo y frame, ANIM sin flag ignorado este donde este,
+  VP8 solo con `show_frame` e ICCP/EXIF/XMP con bytes. La sesion
+  autenticada y la CI exacta siguen sin acreditar y sin fingir.
+
+## Ronda 14 (2026-12-15, re-automator 16:57)
+
+- El nombre remoto sale escribible tambien en Windows (sin ilegales ni
+  reservados, tambien tras sanear o con joiners); un token plano que
+  no es tchar RFC 9110 o un `filename*` con attr-char invalido
+  RFC 8187 no ocupa el sitio del valido.
+- WebP con metadatos fuera de orden de verdad, FourCC ASCII
+  imprimible y VP8L con datos de imagen tras su cabecera. `semver`
+  7.8.6 al aparecer GHSA-rfgr-cjwv-66j6 entre dos audits del mismo dia
+  (tasks 2.23), dentro de los rangos ya permitidos. La sesion
+  autenticada y la CI exacta siguen sin acreditar y sin fingir.
+
+## Ronda 15 (2026-12-15, re-automator 18:24)
+
+- Reservados con superindice (COM/LPT 1-3) tampoco salen tal cual; el
+  idioma de `filename*` es un Language-Tag RFC 5646 de verdad;
+  Content-Disposition exige su disposition-type RFC 6266; y un VP8
+  lleva particion de tokens tras la primera. La sesion autenticada y
+  la CI exacta siguen sin acreditar y sin fingir.
+
+## Ronda 16 (2026-12-15, re-automator 19:01)
+
+- La invariante se juzga sobre la SALIDA final ya saneada y truncada:
+  ningun reservado ni dispositivo (CONIN$/CONOUT$ incluidos) sale tal
+  cual aunque nazca al cortar a 255 bytes, y desarmarlo nunca pasa de
+  255 bytes. La sesion autenticada y la CI exacta siguen sin acreditar
+  y sin fingir.
+
+## Ronda 17 (2026-12-15, re-automator 19:57, G1-G2)
+
+- Un prefijo de joiners, selectores o espacios sin base no consume el
+  segmento ni impide conservar el nucleo visible, en las dos capas: un
+  dispositivo tras ese prefijo sale desarmado con su nombre y ningun
+  nombre sale con espacios iniciales. El truncado interno degenerado y
+  las marcas combinantes iniciales quedan como semantica escrita
+  (focalizada H2/H3, compartidos por el panel A1). La sesion
+  autenticada y la CI exacta siguen sin acreditar y sin fingir.
+
+## Panel A1 (2026-12-15 22:34, auditor 1/4 NO PROCEDE)
+
+- A1-1 sigue abierta a proposito: la cadena de re-automators por rondas
+  no es la matriz unica de un automator distinto sobre todo
+  af000e7..cabeza en la cabeza exacta, y 3.1/3.2 siguen sin marcar. La
+  puerta c8 deja fuera Client, e2e, workflows y docs generadas,
+  declarado arriba; el resto adjudicado caso a caso es de esa matriz,
+  no de este ledger.
+- A1-2/A1-4: spec, proposal y este ledger al dia, con los cambios de
+  contrato declarados en la proposal. A1-3: test en el repo que revive
+  `fetchData` de su `toString()` en un contexto vm nuevo, sin clausura.
+- A1-5: el flip del restore es recuperable ante un corte entre pasos
+  (`.rhodiz-incoming` validada entera, `.rhodiz-previous` apartada por
+  rename, recuperacion al arrancar, antes de restaurar y antes de un
+  logout; un estado que el flip nunca produce rechaza sin borrar nada)
+  y `loadPuppeteer()` no cachea un rechazo. Matiz honesto: Node si
+  cachea el fallo de evaluacion de un modulo ESM ya resuelto, asi que
+  el reintento cubre el fallo de resolucion o de import que Node deja
+  reintentar, no un puppeteer roto por dentro en el mismo proceso.
+- Nada certificado: automator distinto sobre todo el diff, focalizada,
+  panel 4, Opi, CI exacta y sesion real siguen pendientes.
+
+## Cambios de contrato aceptados
+
+No es un cambio sin cambio: la superficie publica conserva sus nombres,
+pero estos comportamientos cambian a proposito frente a `af000e7` y un
+consumidor puede notarlos. Decisiones de producto escritas, no efectos
+laterales escondidos.
+
+- Suelo Node >=22.12.0 (antes >=18.0.0); puppeteer 26.2.0 ESM cargado
+  perezoso con `import()` al inicializar, no al hacer require, y un
+  rechazo de ese import no se cachea. Tipos: `LaunchOptions` en vez de
+  `PuppeteerNodeLaunchOptions`, `RequestInit` global de Node con
+  `@types/node` exacto, `MediaRequestOptions` (`size`, `timeoutMs`),
+  `timeoutMs`/`maxBytes` en RemoteWebCache e InterfaceController
+  declarado para un consumidor strict.
+- Dependencias del consumidor: fuera node-fetch, fluent-ffmpeg y
+  archiver; dentro yazl exacto y `@types/node`. Las opciones propias de
+  node-fetch (agent, compress, follow y demas) ya no existen: manda el
+  fetch global de Node. Docs sin la plantilla jsdoc-baseline.
+- `MessageMedia.fromUrl`: solo 2xx es media (un 404 ya no devuelve su
+  cuerpo como fichero), vacio rechazado, tope de 256 MiB por defecto
+  con `size` 0 nunca ilimitado, deadline duro de 30 s acotado a 300 s,
+  `size`/`timeoutMs` invalidos son TypeError, `filesize` son los bytes
+  leidos y no el texto de Content-Length, y el nombre remoto sale
+  saneado a un segmento escribible (255 bytes, Windows y reservados
+  incluidos) en vez de crudo; el `filename` explicito del llamador
+  sigue siendo suyo.
+- RemoteWebCache: deadline y tope de 64 MiB por defecto, respuesta
+  vacia no es una version, `{version}` escapada y errores dentro del
+  contrato strict en vez de excepciones crudas.
+- Video e imagen a webp: allowlist cerrada de contenedores mas estrecha
+  que el subtipo upstream (un `video/hls` o cualquier subtipo fuera de
+  la lista rechaza), mimetype exacto sin substrings, ffmpeg con
+  deadline de 30 s acotado a 300 s y SIGKILL, stderr acotado, salida y
+  entrada webp validadas como contenedor RFC 9649 (lo que antes pasaba
+  por llevar la firma puede rechazar) y `setFfmpegPath` exige una
+  cadena no vacia.
+- RemoteAuth: `refuseSymlinks` rechaza cualquier symlink en todos los
+  padres de dataPath y userDataDir (una ruta bajo un enlace del sistema,
+  legal antes, ahora rechaza nombrada; desenlazar es gesto del
+  operador); topes no configurables de 10.000 entradas, 256 MiB por
+  fichero, 512 MiB en total y ratio 100:1 desde 1 MiB, en backup y en
+  restore; sesion 0700/0600 sea cual sea el umask; symlinks, hardlinks
+  y especiales se omiten y un nombre no UTF-8 rechaza el backup
+  nombrado; una sesion vacia nunca sobrescribe el store; un solo backup
+  en vuelo y quien llega se suma a ese vuelo; disconnect espera a que el
+  vuelo asiente; `rmMaxRetries` validado de 0 a 1000 e intervalos
+  acotados; `tempDir` queda como propiedad de compatibilidad sin uso; y
+  el restore deja hermanos `.rhodiz-incoming`/`.rhodiz-previous` solo
+  mientras el flip o su recuperacion los necesitan.
+- Repo y CI, sin efecto en el consumidor: gobierno cerrado por hash
+  (actualizar lock, configs, workflows o hooks exige actualizar la
+  guarda a proposito en el mismo cambio), cobertura --per-file y docs
+  regeneradas en puerta.

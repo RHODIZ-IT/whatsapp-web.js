@@ -308,6 +308,11 @@ class RemoteAuth extends BaseAuthStrategy {
             }
             await refuseSymlinks(this.dataPath);
             if (this.userDataDir) await refuseSymlinks(this.userDataDir);
+            // Panel A1-5: a flip interrupted halfway is settled
+            // before deleting, so a logout removes the whole
+            // session and no incoming sibling resurrects it on
+            // the next start.
+            await this.recoverInterruptedRestore();
             await this.deleteRemoteSession();
 
             let pathExists = await this.isValidPath(this.userDataDir);
@@ -424,14 +429,66 @@ class RemoteAuth extends BaseAuthStrategy {
         }
     }
 
+    // Panel A1-5: settle a restore flip interrupted by a crash.
+    // Siblings of userDataDir, on the same filesystem, so every
+    // step is a rename: .rhodiz-incoming only ever holds a session
+    // extracted and validated whole, .rhodiz-previous the one it
+    // replaces. Incoming present means the flip was decided and is
+    // finished here; previous alone goes back; previous beside a
+    // session is the cleanup a crash skipped. A state the flip
+    // never produces is not guessed at.
+    async recoverInterruptedRestore() {
+        if (!this.userDataDir) return;
+        const incoming = `${this.userDataDir}.rhodiz-incoming`;
+        const previous = `${this.userDataDir}.rhodiz-previous`;
+        await refuseSymlinks(this.dataPath);
+        await refuseSymlinks(this.userDataDir);
+        await refuseSymlinks(incoming);
+        await refuseSymlinks(previous);
+        const stat = (p) => fs.promises.lstat(p).catch(() => null);
+        const session = await stat(this.userDataDir);
+        const inc = await stat(incoming);
+        const prev = await stat(previous);
+        if (inc && !inc.isDirectory()) {
+            throw new Error(
+                `RemoteAuth: refusing non-directory incoming ${incoming}`,
+            );
+        }
+        if (inc) {
+            if (session && prev) {
+                throw new Error(
+                    'RemoteAuth: ambiguous interrupted restore, ' +
+                        'session, incoming and previous all present',
+                );
+            }
+            if (session) {
+                await fs.promises.rename(this.userDataDir, previous);
+            }
+            await fs.promises.rename(incoming, this.userDataDir);
+            await fs.promises.chmod(this.userDataDir, 0o700);
+            if (session || prev) {
+                await fs.promises.rm(previous, {
+                    recursive: true,
+                    force: true,
+                });
+            }
+        } else if (!session && prev) {
+            await fs.promises.rename(previous, this.userDataDir);
+        } else if (prev) {
+            await fs.promises.rm(previous, {
+                recursive: true,
+                force: true,
+            });
+        }
+    }
+
     async extractRemoteSession() {
         // Round 3: the previous session is never deleted before the
         // remote archive is downloaded and fully validated.
         // unCompressSession extracts to private staging and only a
         // complete, valid archive replaces userDataDir; a corrupt or
         // empty store archive leaves the session that was there.
-        await refuseSymlinks(this.dataPath);
-        await refuseSymlinks(this.userDataDir);
+        await this.recoverInterruptedRestore();
         await fs.promises.mkdir(this.dataPath, {
             recursive: true,
             mode: 0o700,
@@ -608,8 +665,7 @@ class RemoteAuth extends BaseAuthStrategy {
         // ratio) rechazan. Todo se extrae a un staging privado y solo
         // una extraccion completa sustituye la sesion: un zip corrupto
         // no deja sesion parcial ni toca la anterior. 0700/0600 siempre.
-        await refuseSymlinks(this.dataPath);
-        await refuseSymlinks(this.userDataDir);
+        await this.recoverInterruptedRestore();
         const zipStat = await fs.promises.lstat(compressedSessionPath);
         if (!zipStat.isFile()) {
             throw new Error(
@@ -682,12 +738,19 @@ class RemoteAuth extends BaseAuthStrategy {
             await fs.promises.rm(staging, { recursive: true, force: true });
             throw e;
         }
-        await fs.promises.rm(this.userDataDir, {
-            recursive: true,
-            force: true,
-        });
-        await fs.promises.rename(staging, this.userDataDir);
-        await fs.promises.chmod(this.userDataDir, 0o700);
+        // Panel A1-5: the flip itself is crash-safe, not only the
+        // extraction. The complete, validated staging is renamed to
+        // the deterministic incoming sibling and the same recovery
+        // that runs at every start settles it: old session aside,
+        // incoming in place, old removed. A power cut between any
+        // two steps leaves a state recoverInterruptedRestore()
+        // finishes, never a missing or half session.
+        await this.recoverInterruptedRestore();
+        await fs.promises.rename(
+            staging,
+            `${this.userDataDir}.rhodiz-incoming`,
+        );
+        await this.recoverInterruptedRestore();
         await fs.promises.unlink(compressedSessionPath);
     }
 

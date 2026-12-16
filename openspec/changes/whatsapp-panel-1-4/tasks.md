@@ -212,6 +212,17 @@
       desarmado con su nombre y ningun nombre sale con espacios
       iniciales. Candidato nuevo para otro re-automator distinto;
       nada certificado.
+- [x] 2.27 Panel auditor 1/4 22:34 NO PROCEDE (A1-1 a A1-5) y
+      remediacion del autor en VM105, sin la matriz: spec, proposal y
+      ledger al dia con la invariante real completa (fetch 255 bytes,
+      Windows y reservados, salida final, G1-G2, WebP RFC 9649,
+      RemoteAuth por bytes/BOM/rmMaxRetries/predicado unico e
+      inventario de hooks), cambios de contrato declarados como
+      tales, test en el repo que serializa fetchData sin clausura,
+      restore recuperable ante corte en el flip y loadPuppeteer sin
+      cachear un rechazo. Candidato nuevo para automator distinto
+      sobre todo af000e7..cabeza; 3.1 y 3.2 siguen sin marcar y nada
+      certificado.
 - [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo

@@ -25,12 +25,21 @@ let puppeteerPromise = null;
 /**
  * Loads puppeteer (ESM) lazily with a dynamic import, so requiring the
  * library never triggers Node's ExperimentalWarning for require() of an
- * ES module. The same promise is shared by every caller.
+ * ES module. The same promise is shared by every caller, but a rejection
+ * is never cached (panel A1-5): a transient import failure is retried by
+ * the next caller instead of poisoning the process for its whole life.
+ * @param {Function} [importModule] - Importer, injectable for tests
  * @returns {Promise<object>} The puppeteer default export
  */
-function loadPuppeteer() {
+function loadPuppeteer(importModule = () => import('puppeteer')) {
     if (!puppeteerPromise) {
-        puppeteerPromise = import('puppeteer').then((m) => m.default);
+        puppeteerPromise = importModule().then(
+            (m) => m.default,
+            (err) => {
+                puppeteerPromise = null;
+                throw err;
+            },
+        );
     }
     return puppeteerPromise;
 }

@@ -3392,7 +3392,7 @@ https://pptr.dev/api/puppeteer.page.removeexposedfunction</p>
     
 
     
-    <h4 class="name" id="loadPuppeteer"><span class="type-signature"></span>loadPuppeteer<span class="signature">()</span><span class="type-signature"> &rarr; {Promise.&lt;object>}</span></h4>
+    <h4 class="name" id="loadPuppeteer"><span class="type-signature"></span>loadPuppeteer<span class="signature">(importModule<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;object>}</span></h4>
     
 
     
@@ -3402,7 +3402,9 @@ https://pptr.dev/api/puppeteer.page.removeexposedfunction</p>
 <div class="description">
     <p>Loads puppeteer (ESM) lazily with a dynamic import, so requiring the
 library never triggers Node's ExperimentalWarning for require() of an
-ES module. The same promise is shared by every caller.</p>
+ES module. The same promise is shared by every caller, but a rejection
+is never cached (panel A1-5): a transient import failure is retried by
+the next caller instead of poisoning the process for its whole life.</p>
 </div>
 
 
@@ -3411,6 +3413,67 @@ ES module. The same promise is shared by every caller.</p>
 
 
 
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>importModule</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last"><p>Importer, injectable for tests</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
 
 
 
@@ -3446,7 +3509,7 @@ ES module. The same promise is shared by every caller.</p>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="util_Puppeteer.js.html">util/Puppeteer.js</a>, <a href="util_Puppeteer.js.html#line31">line 31</a>
+        <a href="util_Puppeteer.js.html">util/Puppeteer.js</a>, <a href="util_Puppeteer.js.html#line34">line 34</a>
     </li></ul></dd>
     
 

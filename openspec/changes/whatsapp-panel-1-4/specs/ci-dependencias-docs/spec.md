@@ -45,6 +45,13 @@ su contenido exacto por SHA-256 de la version del lock: todo extra,
 symlink, generado anidado, config o contenido ajeno con el nombre
 bueno SHALL ser rojo.
 
+El inventario cerrado de hooks SHALL exigirse entero (rondas 9-10):
+`.husky` solo admite `_`, `pre-commit` y `commit-msg`, los dos hooks
+propios y las configs que ejecutan (`.lintstagedrc.json`,
+`commitlint.config.js`) van por SHA-256 exacto, y un hook nuevo que git
+ejecutaria, una config alterna o anidada de esas herramientas o un
+`contents: write` SHALL ser rojo nombrado.
+
 #### Scenario: Evasion de la guarda
 
 - **WHEN** comillas, flujo, espacios, comentarios, un segundo
@@ -136,6 +143,36 @@ inicial, el store o el backup inicial no deja backup ni intervalo
 tras el logout, y los disconnect solapados SHALL contarse, no
 ser un booleano: ningun backup abre hasta que el ultimo salga.
 
+Un solo predicado de admision completa del zip (`admitSessionZip`,
+ronda 10) SHALL compartir backup y restore: entradas, nombres, tipos,
+duplicados, conflictos fichero/directorio, tamanos reales, metodo,
+cifrado, todos los topes y contenido real bajo Default se juzgan ahi y
+en ningun otro sitio; restore tolera omitidas hostiles de un archivo
+ajeno y un backup propio no admite ninguna, para no guardar nunca lo
+que restore restauraria sin piezas. Los topes SHALL ser los exactos
+del codigo y no configurables: 10.000 entradas, 256 MiB por fichero,
+512 MiB en total y ratio 100:1 juzgado desde 1 MiB. Los nombres de la
+sesion SHALL leerse por bytes (rondas 11-12): la entrada cruda se
+juzga por lstat antes que su nombre (un symlink o especial omitido no
+tumba el backup), lo que no es UTF-8 se rechaza nombrado antes del
+store, `ignoreBOM` conserva un BOM inicial como parte del nombre y la
+fidelidad de entradas se compara como listas. `rmMaxRetries` SHALL
+validarse en el constructor como entero de 0 a 1000 (ronda 9) y los
+intervalos SHALL acotarse sin overflow de timer tambien en el sitio de
+uso. `refuseSymlinks` SHALL rechazar cualquier symlink en todos los
+componentes existentes de dataPath y userDataDir, padres incluidos,
+en backup, restore, disconnect y recuperacion del flip. El flip de la
+restauracion SHALL ser recuperable ante un corte entre pasos (panel
+A1-5), no solo contra un zip corrupto: el staging validado entero se
+renombra al hermano determinista `.rhodiz-incoming`, la sesion anterior
+se aparta a `.rhodiz-previous` por rename, la entrante se pone por
+rename y la anterior se borra; `recoverInterruptedRestore()` corre al
+arrancar, antes de restaurar y antes de un logout, asienta cada estado
+que el flip puede dejar (entrante manda, anterior sola vuelve, anterior
+junto a la sesion es la limpieza que falto), rechaza symlinks y un
+estado que el flip nunca produce, y nunca deja sin sesion ni resucita
+una cerrada.
+
 #### Scenario: Sesion adversarial
 
 - **WHEN** la sesion o el zip contienen enlaces, especiales o zip-slip
@@ -156,6 +193,24 @@ ffmpeg, y el data-URI SHALL normalizarse a base64 pelado una sola vez
 antes de los metadatos, sin mutar la entrada. El esquema `data:`
 SHALL pelarse sin importar la caja y el padding RIFF de un chunk impar
 SHALL ser exigible: los chunks caminan hasta el final exacto.
+
+El WebP SHALL leerse como contenedor RFC 9649, ni mas estricto ni
+menos, y sin fingir un decodificador (rondas 9-15): firmas y
+cabeceras de verdad (VP8L con version cero y datos tras su cabecera,
+VP8 keyframe con start code, `show_frame`, primera particion dentro
+del chunk y particion de tokens tras ella), gramatica extendida
+completa (VP8X primero y una sola vez con sus flags cruzados con los
+chunks y campos futuros o reservados ignorados, ICCP, o la animacion
+ANIM/ANMF o la fija con un ALPH como mucho solo con VP8 y antes, EXIF
+y XMP con bytes tambien fuera de orden), desconocidos solo al final
+del fichero o del ANMF y ningun conocido ajeno en el frame, FourCC
+ASCII imprimible, padding RIFF cero y exigible, lienzo y rectangulo
+del frame acotados, ALPH con compresion definida, P definido, crudo de
+tamano exacto y bitstream, dimensiones del bitstream cruzadas con
+lienzo y frame, ANIM sin flag ignorado este donde este y conteos
+exactos de imagen (una por ANMF y o una fija o frames). La allowlist
+de video SHALL ser la lista cerrada de contenedores del codigo mapeada
+al demuxer; el subtipo del mimetype nunca llega crudo a `-f`.
 
 #### Scenario: ffmpeg colgado o vacio
 
@@ -188,6 +243,45 @@ real. Tests, cobertura y E2E SHALL correr sin warnings de Node ni de
 paquetes, sin silenciadores; la cobertura SHALL ser --per-file 95/90
 sobre el codigo cambiado medible, con lo declarado fuera escrito en el
 ledger, sin flags experimentales de glob.
+
+La invariante completa del nombre remoto (rondas 8-17) SHALL valer
+en las dos capas, dentro de `fetchData` y fuera al volver: un solo
+segmento sin traversal, sin Cc, Cf entera salvo ZWNJ/ZWJ,
+Default_Ignorable_Code_Point entera, separadores ni blanco braille,
+con la validez mirada sobre el nucleo visible sin joiners ni
+selectores de variante; Content-Disposition exige su disposition-type
+token RFC 6266 antes de los parametros, un `filename` plano es tchar
+RFC 9110 de verdad (salvo los separadores de ruta que el saneado
+acota) o comillas enteras sin basura tras el cierre, y un `filename*`
+es gramatica RFC 8187 entera con attr-char valido y el idioma un
+Language-Tag RFC 5646 de verdad (vacio, langtag, privateuse o
+grandfathered); lo mal formado o invalido nunca ocupa el sitio del
+valido posterior, del plano ni de la ruta, y `file` es solo el ultimo
+recurso. El segmento SHALL caber en disco: 255 bytes UTF-8 como mucho
+sin partir un codepoint y conservando la extension cuando cabe, con
+lo corto y lo cortado re-juzgados igual (nunca vacio, `.`, `..`, solo
+extension, solo puntos ni espacio, punto o joiner colgando; si el
+corte pierde el nucleo se reintenta sobre el nucleo visible). SHALL
+salir escribible tambien en Windows: sin `< > : " | ? *` ni reservados
+CON/PRN/AUX/NUL/COM1-9/LPT1-9, COM/LPT 1-3 en superindice ni los
+dispositivos CONIN$/CONOUT$, tambien tras sanear, con joiners o
+nacidos al truncar, porque la invariante se juzga sobre la SALIDA
+final ya saneada y truncada y desarmarla nunca pasa de 255 bytes. Un
+prefijo de joiners, selectores o espacios sin base no SHALL consumir
+el segmento ni impedir conservar el nucleo visible (G1-G2): un
+dispositivo tras ese prefijo sale desarmado con su nombre y ningun
+nombre sale con espacios iniciales; joiners y selectores internos con
+base se conservan, y el truncado interno degenerado y las marcas
+combinantes iniciales son la semantica escrita, no un defecto.
+`fetchData` SHALL seguir siendo serializable tal cual a la pagina de
+puppeteer, sin clausura alguna, pineado por un test del repo que la
+revive de su `toString()` en un contexto nuevo (panel A1-3). Los
+topes SHALL ser los del codigo: MessageMedia 256 MiB por defecto
+(`size` 0 no es ilimitado) y deadline de 30 s acotado a 300 s,
+RemoteWebCache 64 MiB por defecto con el mismo deadline, solo 2xx,
+vacio rechazado y `filesize` los bytes leidos de verdad.
+`loadPuppeteer()` SHALL compartir el exito y no cachea un rechazo
+(panel A1-5): el siguiente llamador reintenta el import.
 
 #### Scenario: Carga de la API
 
