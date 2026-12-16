@@ -340,32 +340,51 @@ class RemoteAuth extends BaseAuthStrategy {
             // rm delete whatever the link pointed at.
             await refuseSymlinks(this.dataPath);
             if (this.userDataDir) await refuseSymlinks(this.userDataDir);
-            // Round 5: a backup already in flight settles BEFORE anything
-            // is deleted, and no new flight opens meanwhile. Deleting
-            // first let a slow store.save finish afterwards and resurrect
-            // the session a logout had just removed. A failed flight is
-            // its caller's error; it never blocks the disconnect.
-            if (this.backupInFlight) {
-                await this.backupInFlight.promise.catch(() => {});
-            }
-            await refuseSymlinks(this.dataPath);
-            if (this.userDataDir) await refuseSymlinks(this.userDataDir);
-            // Panel A1-5: a flip interrupted halfway is settled
-            // before deleting, so a logout removes the whole
-            // session and no incoming sibling resurrects it on
-            // the next start.
-            await this.recoverInterruptedRestore();
-            await this.deleteRemoteSession();
+            // AUT-5 (automator Paso 1, 2026-12-16): el borrado
+            // entero corre bajo el mismo candado por userDataDir que
+            // el restore, esperando su turno. Antes solo la
+            // recuperacion esperaba y el borrado remoto y el rm iban
+            // fuera: un restore arrancaba y terminaba con exito en
+            // mitad del logout y al soltarse el borrado la sesion
+            // recien restaurada era eliminada (y con otra
+            // temporizacion el flip caia dentro del rm recursivo).
+            // En serie en los dos sentidos: quien llega con el
+            // candado tenido espera (logout, recuperacion) o recibe
+            // el error nombrado (restore). El backup en vuelo no
+            // toma el candado, asi que asentarlo dentro no se atasca.
+            const borrar = async () => {
+                // Round 5: a backup already in flight settles BEFORE anything
+                // is deleted, and no new flight opens meanwhile. Deleting
+                // first let a slow store.save finish afterwards and resurrect
+                // the session a logout had just removed. A failed flight is
+                // its caller's error; it never blocks the disconnect.
+                if (this.backupInFlight) {
+                    await this.backupInFlight.promise.catch(() => {});
+                }
+                await refuseSymlinks(this.dataPath);
+                if (this.userDataDir) await refuseSymlinks(this.userDataDir);
+                // Panel A1-5: a flip interrupted halfway is settled
+                // before deleting, so a logout removes the whole
+                // session and no incoming sibling resurrects it on
+                // the next start.
+                await this.recoverInterruptedRestore();
+                await this.deleteRemoteSession();
 
-            let pathExists = await this.isValidPath(this.userDataDir);
-            if (pathExists) {
-                await fs.promises
-                    .rm(this.userDataDir, {
-                        recursive: true,
-                        force: true,
-                        maxRetries: this.rmMaxRetries,
-                    })
-                    .catch(() => {});
+                let pathExists = await this.isValidPath(this.userDataDir);
+                if (pathExists) {
+                    await fs.promises
+                        .rm(this.userDataDir, {
+                            recursive: true,
+                            force: true,
+                            maxRetries: this.rmMaxRetries,
+                        })
+                        .catch(() => {});
+                }
+            };
+            if (this.userDataDir) {
+                await this.withRestoreLock(borrar, true);
+            } else {
+                await borrar();
             }
         } finally {
             this.disconnectsInFlight--;
@@ -551,11 +570,19 @@ class RemoteAuth extends BaseAuthStrategy {
         } catch {
             dueno = null;
         }
+        // AUT-4: invalido por construccion tambien es ilegible. Un
+        // pid 0 acierta contra el grupo propio y nunca se despejaba
+        // (restore bloqueado para siempre, recuperacion hacia su
+        // tope de 15 minutos), un negativo senala un grupo, y host o
+        // token vacios no son un dueno que el codigo escriba jamas.
         if (
             !dueno ||
             !Number.isSafeInteger(dueno.pid) ||
+            dueno.pid &lt; 1 ||
             typeof dueno.host !== 'string' ||
-            typeof dueno.token !== 'string'
+            !dueno.host.trim() ||
+            typeof dueno.token !== 'string' ||
+            !dueno.token
         ) {
             throw new Error(
                 `RemoteAuth: refusing unreadable restore lock ${lockPath}`,

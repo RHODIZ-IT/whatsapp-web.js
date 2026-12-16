@@ -158,7 +158,8 @@ const safeFilename = (name) => {
 // (una instancia Headers se perdia en silencio, credencial incluida,
 // y cualquier AbortSignal moria al llegar). El contrato es el
 // subconjunto honesto de RequestInit que las dos rutas cumplen igual:
-// campos escalares, HeadersInit entero, cuerpo string /
+// campos escalares, HeadersInit entero salvo las cabeceras que el
+// Fetch Standard prohibe (AUT-3, abajo), cuerpo string /
 // URLSearchParams / binario / Blob y signal con puente real (abajo).
 // Lo demas (FormData, streams, duplex, dispatcher...) se rechaza con
 // nombre aqui, nunca se pierde dentro de la pagina.
@@ -182,6 +183,57 @@ const REQ_CLAVES = new Set([
     'size',
     'timeoutMs',
 ]);
+// AUT-3 (automator Paso 1, 2026-12-16): fetch de la pagina tira en
+// silencio las cabeceras prohibidas del Fetch Standard (una cookie
+// se perdia via cliente y llegaba por Node, la clase de fallo que
+// AUT-1 cerro para authorization). El contrato comun las rechaza con
+// nombre en Node, en las dos rutas y antes de tocar la red: la lista
+// entera de la spec, los prefijos proxy-/sec- y sobrescribir el
+// metodo hacia uno prohibido (CONNECT/TRACE/TRACK).
+const CABECERAS_PROHIBIDAS = new Set([
+    'accept-charset',
+    'accept-encoding',
+    'access-control-request-headers',
+    'access-control-request-method',
+    'connection',
+    'content-length',
+    'cookie',
+    'cookie2',
+    'date',
+    'dnt',
+    'expect',
+    'host',
+    'keep-alive',
+    'origin',
+    'referer',
+    'set-cookie',
+    'te',
+    'trailer',
+    'transfer-encoding',
+    'upgrade',
+    'via',
+]);
+const SOBRESCRIBEN_METODO = new Set([
+    'x-http-method',
+    'x-http-method-override',
+    'x-method-override',
+]);
+const METODOS_PROHIBIDOS = new Set(['CONNECT', 'TRACE', 'TRACK']);
+function cabeceraProhibida(nombre, valor) {
+    if (
+        CABECERAS_PROHIBIDAS.has(nombre) ||
+        nombre.startsWith('proxy-') ||
+        nombre.startsWith('sec-')
+    ) {
+        return true;
+    }
+    return (
+        SOBRESCRIBEN_METODO.has(nombre) &amp;&amp;
+        valor
+            .split(',')
+            .some((m) => METODOS_PROHIBIDOS.has(m.trim().toUpperCase()))
+    );
+}
 async function normalizaReqOptions(reqOptions) {
     const original = reqOptions ?? {};
     if (typeof original !== 'object' || Array.isArray(original)) {
@@ -218,6 +270,15 @@ async function normalizaReqOptions(reqOptions) {
     // lleva enteros; el accept por defecto solo rellena el hueco, ni
     // pisa el del llamador ni desaparece por traer otras cabeceras.
     const cabeceras = new Headers(original.headers);
+    for (const [nombre, valor] of cabeceras) {
+        if (cabeceraProhibida(nombre, valor)) {
+            throw new TypeError(
+                'reqOptions.headers has a forbidden fetch header: ' +
+                    `${nombre} (the page fetch would drop it silently, ` +
+                    'so neither route accepts it)',
+            );
+        }
+    }
     if (!cabeceras.has('accept')) {
         cabeceras.set('accept', 'image/* video/* text/* audio/*');
     }

@@ -1630,7 +1630,13 @@ declare namespace WAWebJS {
      * dispatcher cannot cross to the page and were lost or died
      * there; they are now rejected by name instead of promised.
      * Headers arrive whole on both routes and signal really cancels
-     * the page download too.
+     * the page download too. AUT-3: the Fetch Standard forbidden
+     * headers (cookie, host, content-length, origin, referer,
+     * set-cookie, te, via and the rest of that list, anything
+     * starting proxy- or sec-, and method overrides towards
+     * CONNECT/TRACE/TRACK) are rejected by name in Node on both
+     * routes, because the page fetch would drop them silently; a
+     * caller who needs a cookie must let the page own it.
      */
     export interface MediaRequestOptions {
         method?: string;

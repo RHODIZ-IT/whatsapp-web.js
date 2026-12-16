@@ -392,6 +392,29 @@ ledger automatico.
 - Nada certificado: automator distinto otra vez sobre todo el diff,
   1.5, focalizada, panel 4, Opi, CI exacta y sesion real pendientes.
 
+## Automator Paso 1 AUT-3/4/5 (2026-12-16 03:24, distinto NO PROCEDE)
+
+- AUT-3: la cookie se perdia en silencio via cliente (Chromium real
+  del automator) y llegaba por Node; ni tipo ni spec nombraban las
+  prohibidas. De raiz: la lista entera del Fetch Standard, prefijos
+  proxy-/sec- y override hacia CONNECT/TRACE/TRACK rechazados con
+  nombre en Node en las dos rutas, antes de la red; contrato, tipo,
+  spec y este ledger lo dicen. Cambio de contrato declarado abajo.
+- AUT-4: candado con pid 0 nunca se despejaba (kill(0,0) acierta
+  contra el grupo propio) y host vacio bloqueaba como otra maquina.
+  De raiz: pid menor que 1, host o token vacios son ilegibles
+  nombrados; el de otra maquina con dueno valido no se juzga.
+- AUT-5: el borrado del logout iba fuera del candado y un restore en
+  mitad del logout terminaba con exito para ser borrado al soltar.
+  De raiz: backup asentado, recuperacion, borrado remoto y rm bajo el
+  mismo candado esperando turno, en serie en los dos sentidos.
+- Hueco de token cerrado en el repo por comportamiento: token
+  cambiado entre lectura y rename no roba el vivo, y al soltar no se
+  borra el candado ajeno (antes solo lo cazaba el test de docs).
+- Nada certificado: automator distinto otra vez, 1.5, focalizada,
+  panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
+  npm audit pendientes. 3.1 sin marcar.
+
 ## Cambios de contrato aceptados
 
 No es un cambio sin cambio: la superficie publica conserva sus nombres,
@@ -423,7 +446,11 @@ laterales escondidos.
   hueco, cuerpo string/URLSearchParams/binario/Blob y signal con
   puente de cancelacion real a la pagina); FormData, streams, duplex,
   dispatcher y demas claves fuera del contrato rechazan con nombre en
-  vez de perderse en silencio al cruzar a la pagina.
+  vez de perderse en silencio al cruzar a la pagina. AUT-3: las
+  cabeceras prohibidas del Fetch Standard (cookie incluida, prefijos
+  proxy-/sec- y override hacia CONNECT/TRACE/TRACK) tambien rechazan
+  con nombre en las dos rutas; una cookie manual que por Node llegaba
+  ya no se acepta, porque via cliente se perdia en silencio.
 - RemoteWebCache: deadline y tope de 64 MiB por defecto, respuesta
   vacia no es una version, `{version}` escapada y errores dentro del
   contrato strict en vez de excepciones crudas.
@@ -451,7 +478,10 @@ laterales escondidos.
   dueno dentro; el segundo recibe un error nombrado y el candado de un
   proceso muerto de esta maquina se recupera), el staging lleva su
   sesion en el nombre y los huerfanos de extraccion de esa sesion se
-  podan en la recuperacion.
+  podan en la recuperacion. AUT-4/5: un candado invalido por
+  construccion rechaza como ilegible y el borrado del logout corre
+  bajo el candado, asi que un restore en mitad de un logout recibe el
+  error nombrado en vez de restaurar para ser borrado.
 - Repo y CI, sin efecto en el consumidor: gobierno cerrado por hash
   (actualizar lock, configs, workflows o hooks exige actualizar la
   guarda a proposito en el mismo cambio), cobertura --per-file y docs

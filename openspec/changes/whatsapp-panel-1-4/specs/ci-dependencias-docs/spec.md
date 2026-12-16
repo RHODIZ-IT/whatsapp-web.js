@@ -176,12 +176,19 @@ una cerrada.
 El restore SHALL correr con exclusion real entre instancias y
 procesos por userDataDir (AUT-2): un candado fichero creado atomico
 con su dueno dentro (pid, host, token) cubre recuperacion, extraccion
-y flip; un restore que llega con otro en curso recibe un error
+y flip y el borrado entero del logout (AUT-5: backup asentado,
+recuperacion, borrado remoto y rm bajo el mismo candado, en serie en
+los dos sentidos); un restore que llega con otro o con un logout en
+curso recibe un error
 nombrado, nunca un error crudo del sistema de ficheros, la
 recuperacion sola espera su turno acotado (dos disconnect solapados
 o un logout durante un restore se asientan en serie), el candado de
 un proceso muerto de esta maquina se retira reverificando su token, y
-un candado symlink, especial o ilegible se rechaza nombrado. La
+un candado symlink, especial o ilegible se rechaza nombrado, y lo
+invalido por construccion (AUT-4: pid menor que 1, host o token
+vacios) es ilegible, nunca un bloqueo eterno; el token reverificado
+al retirar un muerto y al soltar tiene test de comportamiento en el
+repo. La
 limpieza del staging SHALL cubrir tambien el flip, el staging SHALL
 llevar su sesion en el nombre y la recuperacion SHALL podar los
 huerfanos de extraccion de esa sesion (y el legado sin sesion) sin
@@ -303,7 +310,11 @@ vacio rechazado y `filesize` los bytes leidos de verdad.
 entera a la serializacion de puppeteer/CDP (AUT-1), y el contrato
 SHALL ser el subconjunto honesto de RequestInit que la ruta de Node y
 la de la pagina cumplen igual, escrito en el tipo: campos escalares,
-HeadersInit entero (instancia incluida, con el accept por defecto
+HeadersInit entero salvo las cabeceras prohibidas del Fetch Standard
+(AUT-3: la lista entera con cookie a la cabeza, los prefijos proxy-/
+sec- y sobrescribir el metodo hacia CONNECT/TRACE/TRACK, rechazadas
+con nombre en Node en las dos rutas porque la pagina las tira en
+silencio; instancia incluida, con el accept por defecto
 solo rellenando el hueco), cuerpo string, URLSearchParams, binario o
 Blob, y `signal` con puente de cancelacion real a la pagina (vivo, ya
 abortado con su razon exacta y abortado en vuelo cancelando el fetch

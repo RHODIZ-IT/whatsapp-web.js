@@ -174,11 +174,18 @@ test('RemoteAuth: dos disconnect solapados no abren la puerta antes', async () =
     const salidas = [a.disconnect(), a.disconnect()].map((p) =>
         p.then(() => asentados++),
     );
+    // AUT-5: el borrado corre bajo el candado, asi que el segundo
+    // disconnect ya no borra a la vez: espera su turno. La invariante
+    // de esta ronda sigue entera en los dos tramos.
+    while (borrados < 1) await tick();
+    await tick(50);
+    assert.equal(borrados, 1, 'un solo borrado dentro del candado');
+    await a.storeRemoteSession();
+    assert.equal(saves, 0, 'sin save con el primer disconnect dentro');
+    soltares[0]();
     while (borrados < 2) await tick();
     // Termina uno; el otro sigue borrando en el store. Un backup que
     // llega ahi no abre vuelo, aunque el perfil este de vuelta.
-    soltares[0]();
-    while (!asentados) await tick();
     sesionReal(a);
     await a.storeRemoteSession();
     assert.equal(saves, 0, 'sin save mientras un disconnect sigue');

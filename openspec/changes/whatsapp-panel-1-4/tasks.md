@@ -242,6 +242,18 @@
       backup). Candidato nuevo para automator distinto otra vez
       sobre todo af000e7..cabeza; 3.1 y 3.2 siguen sin marcar y nada
       certificado.
+- [x] 2.29 Automator Paso 1 distinto 03:24 NO PROCEDE (AUT-3, AUT-4,
+      AUT-5 y hueco de test de token) y remediacion del autor en VM105,
+      de raiz: cabeceras que fetch de la pagina no puede mandar
+      rechazadas con nombre en Node en ambas rutas (contrato, tipo,
+      spec y ledger honestos, Chromium real), candado con pid u host
+      invalidos por construccion rechazado como ilegible sin juzgar el
+      de otra maquina, borrado del logout entero bajo el mismo candado
+      por userDataDir (restore y logout en serie en ambos sentidos) y
+      tests de comportamiento en el repo del token reverificado al
+      retirar un muerto y al soltar. Candidato nuevo para automator
+      distinto otra vez sobre todo af000e7..cabeza; 3.1 y 3.2 siguen
+      sin marcar y nada certificado.
 - [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo

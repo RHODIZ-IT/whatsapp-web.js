@@ -55,6 +55,12 @@ se toca sin Flujo completo, CI exacta y ruta real.
   restore con exclusion entre instancias y procesos, limpieza del
   flip y poda de huerfanos, y huecos de test nombrados cerrados. El
   automator distinto otra vez sobre todo el diff no se finge aqui.
+- Automator Paso 1 distinto (2026-12-16 03:24) NO PROCEDE, AUT-3/4/5
+  y hueco de test de token, y remediacion del autor (2.29): cabeceras
+  prohibidas de fetch rechazadas con nombre en las dos rutas, candado
+  invalido por construccion ilegible, borrado del logout bajo el
+  candado y token por comportamiento en el repo. El automator
+  distinto otra vez no se finge aqui.
 - Pendiente: automator distinto sobre todo af000e7..cabeza, revision
   focalizada, panel 4, Opi, CI vigilada y puerta de produccion con
   sesion real. Nada certificado.
@@ -99,7 +105,11 @@ laterales escondidos.
   hueco, cuerpo string/URLSearchParams/binario/Blob y signal con
   puente de cancelacion real a la pagina); FormData, streams, duplex,
   dispatcher y demas claves fuera del contrato rechazan con nombre en
-  vez de perderse en silencio al cruzar a la pagina.
+  vez de perderse en silencio al cruzar a la pagina. AUT-3: las
+  cabeceras prohibidas del Fetch Standard (cookie incluida, prefijos
+  proxy-/sec- y override hacia CONNECT/TRACE/TRACK) tambien rechazan
+  con nombre en las dos rutas; una cookie manual que por Node llegaba
+  ya no se acepta, porque via cliente se perdia en silencio.
 - RemoteWebCache: deadline y tope de 64 MiB por defecto, respuesta
   vacia no es una version, `{version}` escapada y errores dentro del
   contrato strict en vez de excepciones crudas.
@@ -127,7 +137,10 @@ laterales escondidos.
   dueno dentro; el segundo recibe un error nombrado y el candado de un
   proceso muerto de esta maquina se recupera), el staging lleva su
   sesion en el nombre y los huerfanos de extraccion de esa sesion se
-  podan en la recuperacion.
+  podan en la recuperacion. AUT-4/5: un candado invalido por
+  construccion rechaza como ilegible y el borrado del logout corre
+  bajo el candado, asi que un restore en mitad de un logout recibe el
+  error nombrado en vez de restaurar para ser borrado.
 - Repo y CI, sin efecto en el consumidor: gobierno cerrado por hash
   (actualizar lock, configs, workflows o hooks exige actualizar la
   guarda a proposito en el mismo cambio), cobertura --per-file y docs
