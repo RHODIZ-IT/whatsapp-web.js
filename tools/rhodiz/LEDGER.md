@@ -436,6 +436,24 @@ ledger automatico.
   panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
   npm audit pendientes. 3.1 sin marcar.
 
+## F1 (2026-12-16, focalizada NO PROCEDE a panel)
+
+- F1 OPEN/CONFIRMED en `f414aeb4`: el automator distinto habia dado
+  PROCEDE sobre `da2522e9` y tasks marcaba 3.1, pero proposal seguia
+  con el bullet vigente de automator pendiente y la guarda «OpenSpec
+  al dia» no leia proposal. Panel no ejecutado.
+- Correccion del autor (2.31), sin cierre unilateral: historia al
+  dia, un unico estado vigente al final de su seccion en proposal y
+  test que lo cruza casilla a casilla con 3.1/3.2/3.3 (ausente,
+  duplicado, desordenado, contradictorio en cualquier sentido, paso
+  hecho tras uno pendiente o bullet suelto de pendientes, rojo). El
+  cambio invalida el candidato anterior: vuelta al Paso 1, 3.1 sin
+  marcar otra vez y verificacion de F1 en manos del automator
+  distinto sobre la cabeza nueva.
+- Nada certificado: automator distinto otra vez, 1.5, focalizada,
+  panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
+  npm audit pendientes.
+
 ## Cambios de contrato aceptados
 
 No es un cambio sin cambio: la superficie publica conserva sus nombres,

@@ -349,9 +349,24 @@ significan lo que esa ruta puede significar.
 Dependencias, docs, cobertura, automator distinto, panel 4, Opi y CI
 exacta SHALL estar verdes antes de merge o despliegue. La sesion
 autenticada de WhatsApp no se simula; ffmpeg real se acredita con un
-binario real o queda escrito como no acreditado.
+binario real o queda escrito como no acreditado. El estado del cierre
+SHALL decirse una sola vez como estado vigente en proposal, el ultimo
+de su seccion, y SHALL coincidir casilla a casilla con 3.1/3.2/3.3 de
+tasks, en orden y sin un paso hecho tras uno pendiente; un estado
+vigente ausente, duplicado o contradictorio, o un bullet suelto de
+pendientes, SHALL ser rojo en la suite. Modificar el candidato
+invalida el cierre anterior y devuelve el frente al Paso 1, con la
+casilla del automator sin marcar hasta el barrido distinto sobre la
+cabeza nueva.
 
 #### Scenario: Puerta incompleta
 
 - **WHEN** falta automator, panel, Opi, CI exacta o sesion real
 - **THEN** no se mergea ni se despliega ni se declara certificado
+
+#### Scenario: OpenSpec desactualizado
+
+- **WHEN** proposal dice pendiente un paso que tasks marca hecho, o
+  al reves, o el estado vigente falta, se duplica, se desordena o
+  convive con un bullet suelto de pendientes
+- **THEN** la suite falla nombrando la contradiccion

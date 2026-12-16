@@ -68,9 +68,22 @@ se toca sin Flujo completo, CI exacta y ruta real.
   rechazados con nombre antes de la red, con el entorno de cada ruta
   dicho en el tipo en vez de prometido identico. El automator
   distinto otra vez no se finge aqui.
-- Pendiente: automator distinto sobre todo af000e7..cabeza, revision
-  focalizada, panel 4, Opi, CI vigilada y puerta de produccion con
-  sesion real. Nada certificado.
+- Automator Paso 1 distinto (2026-12-16 04:33-05:12) PROCEDE sobre
+  `da2522e9`, asiento `f414aeb4` con 3.1 marcado y manifiesto 1.5, y
+  revision focalizada NO PROCEDE a panel por F1: esta proposal seguia
+  diciendo que el automator distinto estaba pendiente y la guarda de
+  OpenSpec no lo cazaba. Correccion F1 del autor (2.31): un unico
+  estado vigente, el ultimo de esta seccion, cruzado por test con las
+  casillas 3.1/3.2/3.3 de tasks (duplicado, ausente, desordenado,
+  contradictorio o con un bullet de pendiente suelto es rojo), y
+  asiento en el ledger. Corregir F1 modifica el candidato, asi que el
+  cierre anterior no se hereda: vuelta al Paso 1 y 3.1 sin marcar
+  otra vez hasta el automator distinto sobre la cabeza nueva. El
+  PROCEDE de `da2522e9` queda como historia, no como cierre vigente.
+- Estado vigente: 3.1 automator distinto sobre todo af000e7..cabeza
+  nueva: pendiente; 3.2 revision focalizada, panel 4 y Opi sobre
+  cabeza exacta: pendiente; 3.3 push/PR, CI vigilada y puerta de
+  produccion con sesion real: pendiente. Nada certificado.
 
 ## Impact
 
