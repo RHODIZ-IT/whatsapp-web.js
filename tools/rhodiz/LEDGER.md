@@ -415,6 +415,27 @@ ledger automatico.
   panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
   npm audit pendientes. 3.1 sin marcar.
 
+## Automator Paso 1 AUT-6/7 (2026-12-16 04:02, distinto NO PROCEDE)
+
+- AUT-6: candado con pid 2147483648 o 9007199254740991 nunca se
+  despejaba (`process.kill` lanza ERR_INVALID_ARG_TYPE, no ESRCH, y
+  se trataba como vivo; la recuperacion esperaba hacia 15 minutos) y
+  un token solo espacios tampoco se juzgaba. De raiz: el rango entero
+  que la plataforma acepta (1 a 2147483647) y token recortado, ilegible
+  nombrado en el acto tambien esperando turno; el muerto 2147483647 se
+  recupera y el valido de otra maquina no se juzga.
+- AUT-7: `mode`, `keepalive` y `redirect: 'manual'` dentro del tipo
+  prometido e ignorados o distintos en Node frente a Chromium real
+  (same-origin cruzado OK en Node y fallo en la pagina, no-cors
+  legible contra opaco, keepalive de 100 KB contra la cuota, manual
+  302 contra HTTP 0). De raiz: esos valores, `cache: 'only-if-cached'`
+  y cualquier enumerado inventado rechazados con nombre en Node antes
+  de la red en las dos rutas y fuera del tipo; el entorno de cada ruta
+  dicho en el tipo, no prometido identico. Cambio de contrato abajo.
+- Nada certificado: automator distinto otra vez, 1.5, focalizada,
+  panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
+  npm audit pendientes. 3.1 sin marcar.
+
 ## Cambios de contrato aceptados
 
 No es un cambio sin cambio: la superficie publica conserva sus nombres,
@@ -450,7 +471,15 @@ laterales escondidos.
   cabeceras prohibidas del Fetch Standard (cookie incluida, prefijos
   proxy-/sec- y override hacia CONNECT/TRACE/TRACK) tambien rechazan
   con nombre en las dos rutas; una cookie manual que por Node llegaba
-  ya no se acepta, porque via cliente se perdia en silencio.
+  ya no se acepta, porque via cliente se perdia en silencio. AUT-7: `mode`
+  distinto de `cors`, `keepalive` verdadero, `redirect: 'manual'`,
+  `cache: 'only-if-cached'` y cualquier valor enumerado inventado
+  tambien rechazan con nombre antes de la red y salen del tipo, porque
+  Node los ignoraba o los cumplia distinto que la pagina; un llamador
+  que los pasaba recibe ahora el error nombrado en vez de un OK que no
+  era lo pedido. El entorno de la ruta elegida (origen, CORS, cookies
+  y cache de la pagina, su ausencia en Node) se dice en el tipo y no
+  se promete identico.
 - RemoteWebCache: deadline y tope de 64 MiB por defecto, respuesta
   vacia no es una version, `{version}` escapada y errores dentro del
   contrato strict en vez de excepciones crudas.
@@ -481,7 +510,9 @@ laterales escondidos.
   podan en la recuperacion. AUT-4/5: un candado invalido por
   construccion rechaza como ilegible y el borrado del logout corre
   bajo el candado, asi que un restore en mitad de un logout recibe el
-  error nombrado en vez de restaurar para ser borrado.
+  error nombrado en vez de restaurar para ser borrado. AUT-6: un pid de
+  2^31 en adelante o un token solo espacios tambien son ilegibles
+  nombrados en el acto, no un restore bloqueado para siempre.
 - Repo y CI, sin efecto en el consumidor: gobierno cerrado por hash
   (actualizar lock, configs, workflows o hooks exige actualizar la
   guarda a proposito en el mismo cambio), cobertura --per-file y docs

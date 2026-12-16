@@ -254,6 +254,20 @@
       retirar un muerto y al soltar. Candidato nuevo para automator
       distinto otra vez sobre todo af000e7..cabeza; 3.1 y 3.2 siguen
       sin marcar y nada certificado.
+- [x] 2.30 Automator Paso 1 distinto 04:02 NO PROCEDE (AUT-6 y AUT-7)
+      y remediacion del autor en VM105, de raiz: candado con pid fuera
+      del rango que la plataforma acepta (2^31 en adelante) o token
+      solo espacios rechazado como ilegible nombrado en el acto,
+      tambien en la recuperacion que espera turno, sin dejar de
+      recuperar el muerto en rango ni juzgar el valido de otra
+      maquina; y valores de reqOptions que las dos rutas no pueden
+      cumplir igual (`mode` distinto de `cors`/ausente, `keepalive`
+      verdadero, `redirect: 'manual'`, `cache: 'only-if-cached'`
+      y cualquier valor enumerado invalido) rechazados con
+      nombre en Node antes de la red en ambas rutas, con tipo, spec,
+      proposal y ledger honestos y Chromium real. Candidato nuevo
+      para automator distinto otra vez sobre todo af000e7..cabeza;
+      3.1, 3.2 y 3.3 siguen sin marcar y nada certificado.
 - [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo

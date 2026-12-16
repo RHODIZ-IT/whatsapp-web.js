@@ -575,14 +575,23 @@ class RemoteAuth extends BaseAuthStrategy {
         // (restore bloqueado para siempre, recuperacion hacia su
         // tope de 15 minutos), un negativo senala un grupo, y host o
         // token vacios no son un dueno que el codigo escriba jamas.
+        // AUT-6: el rango entero que la plataforma acepta, no solo el
+        // suelo. process.kill(2147483648, 0) lanza
+        // ERR_INVALID_ARG_TYPE, no ESRCH, y tratado como vivo el
+        // candado nunca se despejaba; process.pid es un entero de la
+        // plataforma y el codigo jamas escribe 2^31 en adelante, ni
+        // un token de solo espacios (se recorta, como el host). El
+        // borde en rango 2147483647 si se juzga y un muerto ahi se
+        // recupera.
         if (
             !dueno ||
             !Number.isSafeInteger(dueno.pid) ||
             dueno.pid &lt; 1 ||
+            dueno.pid > 2147483647 ||
             typeof dueno.host !== 'string' ||
             !dueno.host.trim() ||
             typeof dueno.token !== 'string' ||
-            !dueno.token
+            !dueno.token.trim()
         ) {
             throw new Error(
                 `RemoteAuth: refusing unreadable restore lock ${lockPath}`,

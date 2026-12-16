@@ -61,6 +61,13 @@ se toca sin Flujo completo, CI exacta y ruta real.
   invalido por construccion ilegible, borrado del logout bajo el
   candado y token por comportamiento en el repo. El automator
   distinto otra vez no se finge aqui.
+- Automator Paso 1 distinto (2026-12-16 04:02) NO PROCEDE, AUT-6 y
+  AUT-7, y remediacion del autor (2.30): candado con pid de 2^31 en
+  adelante o token solo espacios ilegible nombrado en el acto, y
+  valores de reqOptions que las dos rutas no pueden cumplir igual
+  rechazados con nombre antes de la red, con el entorno de cada ruta
+  dicho en el tipo en vez de prometido identico. El automator
+  distinto otra vez no se finge aqui.
 - Pendiente: automator distinto sobre todo af000e7..cabeza, revision
   focalizada, panel 4, Opi, CI vigilada y puerta de produccion con
   sesion real. Nada certificado.
@@ -109,7 +116,15 @@ laterales escondidos.
   cabeceras prohibidas del Fetch Standard (cookie incluida, prefijos
   proxy-/sec- y override hacia CONNECT/TRACE/TRACK) tambien rechazan
   con nombre en las dos rutas; una cookie manual que por Node llegaba
-  ya no se acepta, porque via cliente se perdia en silencio.
+  ya no se acepta, porque via cliente se perdia en silencio. AUT-7: `mode`
+  distinto de `cors`, `keepalive` verdadero, `redirect: 'manual'`,
+  `cache: 'only-if-cached'` y cualquier valor enumerado inventado
+  tambien rechazan con nombre antes de la red y salen del tipo, porque
+  Node los ignoraba o los cumplia distinto que la pagina; un llamador
+  que los pasaba recibe ahora el error nombrado en vez de un OK que no
+  era lo pedido. El entorno de la ruta elegida (origen, CORS, cookies
+  y cache de la pagina, su ausencia en Node) se dice en el tipo y no
+  se promete identico.
 - RemoteWebCache: deadline y tope de 64 MiB por defecto, respuesta
   vacia no es una version, `{version}` escapada y errores dentro del
   contrato strict en vez de excepciones crudas.
@@ -140,7 +155,9 @@ laterales escondidos.
   podan en la recuperacion. AUT-4/5: un candado invalido por
   construccion rechaza como ilegible y el borrado del logout corre
   bajo el candado, asi que un restore en mitad de un logout recibe el
-  error nombrado en vez de restaurar para ser borrado.
+  error nombrado en vez de restaurar para ser borrado. AUT-6: un pid de
+  2^31 en adelante o un token solo espacios tambien son ilegibles
+  nombrados en el acto, no un restore bloqueado para siempre.
 - Repo y CI, sin efecto en el consumidor: gobierno cerrado por hash
   (actualizar lock, configs, workflows o hooks exige actualizar la
   guarda a proposito en el mismo cambio), cobertura --per-file y docs

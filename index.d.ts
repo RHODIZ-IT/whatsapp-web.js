@@ -1623,8 +1623,8 @@ declare namespace WAWebJS {
     }
 
     /**
-     * The serializable subset of RequestInit that both fromUrl routes
-     * (Node and the Puppeteer page) honour identically, plus the
+     * The serializable subset of RequestInit that crosses whole to
+     * both fromUrl routes (Node and the Puppeteer page), plus the
      * bounded download contract. AUT-1 (2026-12-16): this used to
      * extend RequestInit whole, but FormData, streams, duplex or a
      * dispatcher cannot cross to the page and were lost or died
@@ -1636,7 +1636,20 @@ declare namespace WAWebJS {
      * starting proxy- or sec-, and method overrides towards
      * CONNECT/TRACE/TRACK) are rejected by name in Node on both
      * routes, because the page fetch would drop them silently; a
-     * caller who needs a cookie must let the page own it.
+     * caller who needs a cookie must let the page own it. AUT-7:
+     * values one route cannot honour identically are rejected by
+     * name in Node before any network, on both routes, and are out
+     * of this type: mode other than 'cors' (same-origin and no-cors
+     * were silently ignored in Node), keepalive true (the page
+     * quota kills it, Node has none), redirect 'manual' (HTTP 0 in
+     * the page, 302 in Node), cache 'only-if-cached' (it needs the
+     * rejected same-origin) and any invented enum value. What
+     * remains is applied by the chosen route's fetch in its own
+     * environment, and that environment is not promised identical:
+     * the page has an origin, CORS, cookies and an HTTP cache, Node
+     * has none of them, so credentials, cache and referrer mean
+     * what that route can mean, written here instead of lost in
+     * silence.
      */
     export interface MediaRequestOptions {
         method?: string;
@@ -1650,12 +1663,12 @@ declare namespace WAWebJS {
             | null;
         referrer?: string;
         referrerPolicy?: ReferrerPolicy;
-        mode?: RequestMode;
+        mode?: 'cors';
         credentials?: RequestCredentials;
-        cache?: RequestCache;
-        redirect?: RequestRedirect;
+        cache?: Exclude<RequestCache, 'only-if-cached'>;
+        redirect?: 'follow' | 'error';
         integrity?: string;
-        keepalive?: boolean;
+        keepalive?: false;
         priority?: RequestPriority;
         signal?: AbortSignal | null;
         /** Maximum response size in bytes (0 = 256 MiB cap) */

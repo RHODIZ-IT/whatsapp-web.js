@@ -91,16 +91,19 @@ test('AUT-1: Headers entera por CDP y el accept por defecto no se pisa', async (
     assert.equal(h.get('accept'), 'image/png');
     assert.equal(h.get('x-sonda'), 'plana');
     // Array de pares y campos escalares del contrato, enteros.
+    // AUT-7: keepalive verdadero salio del contrato (la cuota de la
+    // pagina lo mata y Node no la tiene); el falso cruza entero y el
+    // verdadero se rechaza con nombre en su test.
     await baja({
         headers: [['x-sonda', 'array']],
         credentials: 'include',
         redirect: 'error',
-        keepalive: true,
+        keepalive: false,
     });
     assert.equal(cabecerasDe(llamadas.at(-1)).get('x-sonda'), 'array');
     assert.equal(llamadas.at(-1).opciones.credentials, 'include');
     assert.equal(llamadas.at(-1).opciones.redirect, 'error');
-    assert.equal(llamadas.at(-1).opciones.keepalive, true);
+    assert.equal(llamadas.at(-1).opciones.keepalive, false);
     // Sin reqOptions, el accept por defecto de siempre.
     await baja(undefined);
     assert.equal(

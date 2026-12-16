@@ -157,7 +157,11 @@ const safeFilename = (name) => {
 // argumentos a la pagina y CDP convierte lo no serializable en {}
 // (una instancia Headers se perdia en silencio, credencial incluida,
 // y cualquier AbortSignal moria al llegar). El contrato es el
-// subconjunto honesto de RequestInit que las dos rutas cumplen igual:
+// subconjunto honesto de RequestInit que cruza entero a las dos rutas
+// (AUT-7 abajo: lo que una ruta no puede cumplir igual se rechaza con
+// nombre; el entorno de la ruta elegida, origen, CORS, cookies y
+// cache de la pagina o su ausencia en Node, es de esa ruta y se dice
+// en el tipo, no se promete identico):
 // campos escalares, HeadersInit entero salvo las cabeceras que el
 // Fetch Standard prohibe (AUT-3, abajo), cuerpo string /
 // URLSearchParams / binario / Blob y signal con puente real (abajo).
@@ -213,6 +217,38 @@ const CABECERAS_PROHIBIDAS = new Set([
     'upgrade',
     'via',
 ]);
+// AUT-7 (automator Paso 1, 2026-12-16, Chromium real): dentro del
+// tipo prometido, mode same-origin cruzado fallaba en la pagina y
+// Node lo ignoraba con OK, no-cors salia opaco en la pagina y legible
+// en Node, keepalive con 100 KB moria por la cuota del navegador y
+// pasaba en Node, y redirect manual era HTTP 0 en la pagina y 302 en
+// Node. Los valores que una ruta no puede cumplir igual se rechazan
+// con nombre en Node, en las dos rutas y antes de la red: mode solo
+// cors o ausente, redirect solo follow o error (las dos siguen o
+// rechazan la redireccion), keepalive verdadero fuera (su cuota es
+// del navegador, compartida entre peticiones, y Node no la tiene),
+// cache only-if-cached fuera (exige el same-origin rechazado) y
+// ningun valor enumerado inventado, que la pagina tiraba o Node
+// ignoraba en silencio (priority). Lo demas enumerado cruza entero
+// y lo aplica el fetch de la ruta elegida en su entorno.
+const REQ_VALORES = {
+    mode: ['cors'],
+    redirect: ['follow', 'error'],
+    credentials: ['omit', 'same-origin', 'include'],
+    cache: ['default', 'no-store', 'reload', 'no-cache', 'force-cache'],
+    referrerPolicy: [
+        '',
+        'no-referrer',
+        'no-referrer-when-downgrade',
+        'same-origin',
+        'origin',
+        'strict-origin',
+        'origin-when-cross-origin',
+        'strict-origin-when-cross-origin',
+        'unsafe-url',
+    ],
+    priority: ['high', 'low', 'auto'],
+};
 const SOBRESCRIBEN_METODO = new Set([
     'x-http-method',
     'x-http-method-override',
@@ -256,9 +292,29 @@ async function normalizaReqOptions(reqOptions) {
         }
         opciones[clave] = original[clave];
     }
+    for (const [clave, valores] of Object.entries(REQ_VALORES)) {
+        if (
+            opciones[clave] !== undefined &amp;&amp;
+            !valores.includes(opciones[clave])
+        ) {
+            throw new TypeError(
+                `reqOptions.${clave} is not supported: ` +
+                    `${opciones[clave]} (the Node and page routes ` +
+                    'cannot honour it identically; supported: ' +
+                    `${valores.map((v) => `'${v}'`).join(', ')})`,
+            );
+        }
+    }
     if (original.keepalive !== undefined) {
         if (typeof original.keepalive !== 'boolean') {
             throw new TypeError('reqOptions.keepalive must be a boolean');
+        }
+        if (original.keepalive) {
+            throw new TypeError(
+                'reqOptions.keepalive is not supported: true (the ' +
+                    'page quota kills it and Node has none, so neither ' +
+                    'route accepts it; supported: false)',
+            );
         }
         opciones.keepalive = original.keepalive;
     }

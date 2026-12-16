@@ -186,7 +186,11 @@ o un logout durante un restore se asientan en serie), el candado de
 un proceso muerto de esta maquina se retira reverificando su token, y
 un candado symlink, especial o ilegible se rechaza nombrado, y lo
 invalido por construccion (AUT-4: pid menor que 1, host o token
-vacios) es ilegible, nunca un bloqueo eterno; el token reverificado
+vacios; AUT-6: pid de 2^31 en adelante, fuera del rango que la
+plataforma acepta y que process.kill ni juzga, o token solo
+espacios) es ilegible nombrado en el acto, tambien en la
+recuperacion que espera turno, nunca un bloqueo eterno, y el borde
+en rango 2147483647 muerto si se recupera; el token reverificado
 al retirar un muerto y al soltar tiene test de comportamiento en el
 repo. La
 limpieza del staging SHALL cubrir tambien el flip, el staging SHALL
@@ -308,8 +312,9 @@ vacio rechazado y `filesize` los bytes leidos de verdad.
 
 `reqOptions` SHALL normalizarse en Node a una forma que sobrevive
 entera a la serializacion de puppeteer/CDP (AUT-1), y el contrato
-SHALL ser el subconjunto honesto de RequestInit que la ruta de Node y
-la de la pagina cumplen igual, escrito en el tipo: campos escalares,
+SHALL ser el subconjunto honesto de RequestInit que cruza entero a la
+ruta de Node y a la de la pagina, escrito en el tipo: campos
+escalares,
 HeadersInit entero salvo las cabeceras prohibidas del Fetch Standard
 (AUT-3: la lista entera con cookie a la cabeza, los prefijos proxy-/
 sec- y sobrescribir el metodo hacia CONNECT/TRACE/TRACK, rechazadas
@@ -321,7 +326,18 @@ abortado con su razon exacta y abortado en vuelo cancelando el fetch
 de verdad). Lo que no cruza (FormData, streams, duplex, dispatcher y
 demas claves fuera del contrato) SHALL rechazarse con nombre en Node,
 nunca perderse en silencio dentro de la pagina; el test del repo
-serializa tambien los argumentos, no solo la funcion.
+serializa tambien los argumentos, no solo la funcion. AUT-7: los
+valores que una ruta no puede cumplir igual SHALL rechazarse con
+nombre en Node antes de la red en las dos rutas y quedan fuera del
+tipo (`mode` distinto de `cors`/ausente, que Node ignoraba en
+silencio frente al fallo u opaco de la pagina; `keepalive`
+verdadero, cuya cuota es del navegador; `redirect: 'manual'`, HTTP 0
+en la pagina y 302 en Node; `cache: 'only-if-cached'`, que exige el
+same-origin rechazado; y cualquier valor enumerado inventado). El
+entorno de la ruta elegida no se promete identico y se dice en el
+tipo: la pagina tiene origen, CORS, cookies y cache HTTP y Node no
+tiene ninguno, asi que `credentials`, `cache` y `referrer`
+significan lo que esa ruta puede significar.
 
 #### Scenario: Carga de la API
 
