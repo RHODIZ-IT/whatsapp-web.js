@@ -290,6 +290,22 @@
       del automator y variantes propias en rojo antes. Candidato
       nuevo para automator distinto otra vez sobre todo
       af000e7..cabeza; 3.1 sin marcar y nada certificado.
+- [x] 2.33 H1/H2 del automator distinto sobre `40f1c004` (la guarda
+      G fijaba el estado del dia: exigia 3.1 sin marcar y sus helpers
+      buscaban las lineas sin marcar literales, asi que el cierre
+      legitimo de 3.1 tumbaba la suite y arreglar el test cambiaba la
+      cabeza, un circulo; y los documentos reales en CRLF tumbaban
+      tres tests porque los helpers solo sabian LF) y remediacion del
+      autor en VM105, de raiz: la guarda exige coherencia en
+      cualquier punto del cierre y no el estado de ningun dia, las
+      lineas de los casos salen de tasks tal como esten marcadas, los
+      documentos se leen con los saltos normalizados y
+      correccion-h.test.js ejerce las guardas F1 y G de verdad en
+      cada punto legitimo del cierre y con CRLF real, con la
+      contradiccion roja en los dos saltos. Sellos actualizados a
+      proposito en este mismo cambio. Candidato nuevo para automator
+      distinto otra vez sobre todo af000e7..cabeza; 3.1 sin marcar y
+      nada certificado.
 - [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo

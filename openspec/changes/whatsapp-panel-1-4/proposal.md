@@ -95,6 +95,20 @@ se toca sin Flujo completo, CI exacta y ruta real.
   texto de estado nuevo, con la redaccion que sea, entra sin
   actualizar el sello a proposito en el mismo cambio. 3.1 sigue
   sin marcar hasta el automator distinto sobre la cabeza nueva.
+- Automator distinto (2026-12-16) NO PROCEDE, H1/H2 sobre
+  `40f1c004`: la guarda G fijaba el estado del dia en que se escribio
+  (3.1 sin marcar en su primer test y las lineas sin marcar literales
+  en los helpers), asi que el cierre legitimo de 3.1 tumbaba la suite
+  y arreglar el test cambiaba la cabeza y devolvia el frente al Paso
+  1, un circulo; y los cuatro documentos en CRLF tumbaban tres tests
+  porque los helpers leian los reales en crudo y solo sabian LF.
+  Correccion del autor (2.33), de raiz: coherencia en cualquier punto
+  del cierre y no el estado de ningun dia, lineas de los casos
+  tomadas de tasks tal como esten marcadas, documentos leidos con los
+  saltos normalizados y un test que ejerce las guardas de verdad en
+  cada punto legitimo y con CRLF real, con la contradiccion roja en
+  los dos saltos. 3.1 sigue sin marcar hasta el automator distinto
+  sobre la cabeza nueva.
 - Estado vigente: 3.1 automator distinto sobre todo af000e7..cabeza
   nueva: pendiente; 3.2 revision focalizada, panel 4 y Opi sobre
   cabeza exacta: pendiente; 3.3 push/PR, CI vigilada y puerta de

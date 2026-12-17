@@ -478,6 +478,32 @@ ledger automatico.
   panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
   npm audit pendientes.
 
+## H1/H2 (2026-12-17, automator distinto NO PROCEDE sobre 40f1c004)
+
+- H1 OPEN/CONFIRMED en `40f1c004`: el primer test de la guarda G
+  exigia 3.1 sin marcar y los helpers de G2-G4 copiaban las lineas
+  3.1/3.2 sin marcar y buscaban el literal sin marcar, asi que el
+  unico movimiento libre de los sellos (casilla y estado a la vez)
+  tumbaba dos tests al cerrar 3.1, y arreglar el test cambiaba la
+  cabeza y devolvia el frente al Paso 1. H2 OPEN/CONFIRMED: los
+  cuatro documentos en CRLF tumbaban tres tests porque los helpers
+  leian los reales en crudo y construian sus casos solo con LF,
+  aunque la guarda normaliza los saltos.
+- Correccion del autor (2.33), sin cierre unilateral: la guarda
+  exige coherencia en cualquier punto del cierre y no el estado de
+  ningun dia, las lineas de los casos salen de tasks tal como esten
+  marcadas, los documentos se leen con los saltos normalizados y
+  correccion-h.test.js ejerce las guardas F1 y G en un arbol
+  temporal en cada punto legitimo (0 a 3 pasos hechos) y con CRLF
+  real, exigiendo que una contradiccion siga roja en LF y en CRLF y
+  que la corrida hija corra tests de verdad. Sellos actualizados a
+  proposito en este mismo cambio; el sello no sustituye la revision
+  de este texto. Verificacion de H1/H2 en manos del automator
+  distinto sobre la cabeza nueva; 3.1 sin marcar.
+- Nada certificado: automator distinto otra vez, 1.5, focalizada,
+  panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
+  npm audit pendientes.
+
 ## Cambios de contrato aceptados
 
 No es un cambio sin cambio: la superficie publica conserva sus nombres,

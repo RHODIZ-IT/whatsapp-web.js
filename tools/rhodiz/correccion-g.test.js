@@ -34,10 +34,10 @@ const SECCIONES = [
 // cualquier historia nueva; no se regeneran para tapar un rojo.
 const SELLOS = {
     proposal:
-        'dcd5143d7a6505988370735678a4c120c9dbbd3218f31066a1ce255704bc004a',
-    tasks: 'd0290d413d007987599928b1209d5b18351b2583600226ca83551c921944a902',
-    spec: '6d8402a33ac8528ef9d9c60f337d13dbb23662aeb339d89e53349b2be907a269',
-    ledger: '41076de7b7fce4f798dc5166df5e667e66b2dc7d201a1d57ff138dedfd150d20',
+        'fd60811cbbb0e304949e02d5c72e72b8208d68623630a201bdff4568c194d800',
+    tasks: 'e1644aa33a18d383bd1593fc48981f30951456060a12060abd679483d9436f83',
+    spec: '25308a1a5483ee1d471217dd6ba97526843abc975257583413aa9ec05e29401c',
+    ledger: '6f4852a46645a8e6fc837aae6452e6a1ed4bb36e18b36cdd8fe075c6e8beb725',
 };
 const VOCABULARIO =
     /\bestado vigente\b|\bpendientes?\b|\bhech[oa]s?\b|\bpor hacer\b|\bsin hacer\b|\bfalta(?:n|ntes?)?\b|\bcompletad[oa]s?\b|\bterminad[oa]s?\b|\ben (?:marcha|curso|progreso|espera)\b|\baprobad[oa]s?\b|\bcertificad[oa]s?\b|\bmarcad[oa]s?\b|\bsin marcar\b|\bpending\b|\bdone\b|\bto[- ]do\b|\bcompleted?\b|\bfinished\b|\bin progress\b|\bapproved\b|\bcertified\b|\bunchecked\b|\bchecked\b|\bopen\b|\bclosed\b|\btodavia no\b|\baun no\b/;
@@ -179,11 +179,17 @@ function erroresCierre(documentos) {
 }
 
 const BASE = 'openspec/changes/whatsapp-panel-1-4/';
+// H2: los reales se leen con los saltos ya normalizados, igual que
+// los juzga erroresCierre. En crudo, los helpers de abajo (que
+// construyen casos con LF) dejaban de encontrar su texto si los
+// documentos venian en CRLF y tumbaban tres tests sin que la
+// guarda hubiera dicho nada.
+const leer = (ruta) => sinCrlf(fs.readFileSync(ruta, 'utf8'));
 const REALES = {
-    proposal: fs.readFileSync(`${BASE}proposal.md`, 'utf8'),
-    tasks: fs.readFileSync(`${BASE}tasks.md`, 'utf8'),
-    spec: fs.readFileSync(`${BASE}specs/ci-dependencias-docs/spec.md`, 'utf8'),
-    ledger: fs.readFileSync('tools/rhodiz/LEDGER.md', 'utf8'),
+    proposal: leer(`${BASE}proposal.md`),
+    tasks: leer(`${BASE}tasks.md`),
+    spec: leer(`${BASE}specs/ci-dependencias-docs/spec.md`),
+    ledger: leer('tools/rhodiz/LEDGER.md'),
 };
 
 // El unico movimiento libre: casillas y estado, a la vez.
@@ -232,9 +238,12 @@ const enImpact = (texto) => ({
 });
 const conTasks = (tasks) => ({ ...REALES, tasks });
 
-test('G: el OpenSpec real pasa y 3.1 sigue sin marcar', () => {
+test('G: el OpenSpec real pasa en el punto del cierre que este', () => {
+    // H1: aqui no se fija el estado de ningun dia. Exigir 3.1 sin
+    // marcar impedia su cierre legitimo y arreglarlo cambiaba la
+    // cabeza: un circulo. Lo que se exige es coherencia, en
+    // cualquier punto; correccion-h.test.js ejerce cada punto.
     assert.deepEqual(erroresCierre(REALES), []);
-    assert.match(REALES.tasks, /^- \[ \] 3\.1 /m);
     assert.match(REALES.ledger, /## G1-G4 \(2026-12-16/);
 });
 
@@ -346,10 +355,16 @@ test('G1: los escapes del automator y sus variantes son rojos', () => {
 });
 
 test('G2-G4: casillas, orden fisico y textos pineados', () => {
-    const linea31 =
-        '- [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.\n';
-    const linea32 =
-        '- [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.\n';
+    // H1: las lineas salen de tasks tal como esten marcadas hoy;
+    // copiarlas sin marcar hacia que los casos de orden y de
+    // casilla ausente dejaran de encontrar su texto en cuanto 3.1
+    // se cerraba de verdad.
+    const lineaDe = (id) =>
+        REALES.tasks.match(
+            new RegExp(`^- \\[.\\] ${id.replace('.', '\\.')} .*\n`, 'm'),
+        )[0];
+    const linea31 = lineaDe('3.1');
+    const linea32 = lineaDe('3.2');
     const casos = [
         // G2: duplicada con cualquier marcador, sufijo o extra.
         [conTasks(`${REALES.tasks}  - [x] 3.1 hecho\n`), /duplicada 3\.1/],
@@ -360,11 +375,11 @@ test('G2-G4: casillas, orden fisico y textos pineados', () => {
         [conTasks(`${REALES.tasks}- [ ] 3.4 inventado\n`), /no esperado/],
         [conTasks(`${REALES.tasks}☑ 3.1 hecho\n`), /casilla unicode/],
         [
-            conTasks(REALES.tasks.replace('- [ ] 3.1', '- [X] 3.1')),
+            conTasks(REALES.tasks.replace(/^- \[.\] 3\.1/m, '- [X] 3.1')),
             /marca invalida/,
         ],
         [
-            conTasks(REALES.tasks.replace('- [ ] 3.1', '  - [ ] 3.1')),
+            conTasks(REALES.tasks.replace(/^- (\[.\] 3\.1)/m, '  - $1')),
             /no canonica 3\.1/,
         ],
         [conTasks(REALES.tasks.replace(linea32, '')), /falta casilla 3\.2/],
