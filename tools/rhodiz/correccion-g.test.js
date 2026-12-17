@@ -34,10 +34,10 @@ const SECCIONES = [
 // cualquier historia nueva; no se regeneran para tapar un rojo.
 const SELLOS = {
     proposal:
-        'fd60811cbbb0e304949e02d5c72e72b8208d68623630a201bdff4568c194d800',
-    tasks: 'e1644aa33a18d383bd1593fc48981f30951456060a12060abd679483d9436f83',
+        '5dafda61a28f8ad7baefcf54a98ce78715485d4b190dd44a12e99e1edf9d0736',
+    tasks: '6e76b1ff28bdf4a9e6a4dabd68f2e40a477081645882670ee44ed106b8f3c947',
     spec: '25308a1a5483ee1d471217dd6ba97526843abc975257583413aa9ec05e29401c',
-    ledger: '6f4852a46645a8e6fc837aae6452e6a1ed4bb36e18b36cdd8fe075c6e8beb725',
+    ledger: '36610e251907cacd3ec6151b95f29767c92f10da1ccf3504841f8c3442f8f62b',
 };
 const VOCABULARIO =
     /\bestado vigente\b|\bpendientes?\b|\bhech[oa]s?\b|\bpor hacer\b|\bsin hacer\b|\bfalta(?:n|ntes?)?\b|\bcompletad[oa]s?\b|\bterminad[oa]s?\b|\ben (?:marcha|curso|progreso|espera)\b|\baprobad[oa]s?\b|\bcertificad[oa]s?\b|\bmarcad[oa]s?\b|\bsin marcar\b|\bpending\b|\bdone\b|\bto[- ]do\b|\bcompleted?\b|\bfinished\b|\bin progress\b|\bapproved\b|\bcertified\b|\bunchecked\b|\bchecked\b|\bopen\b|\bclosed\b|\btodavia no\b|\baun no\b/;

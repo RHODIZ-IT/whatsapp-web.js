@@ -109,6 +109,18 @@ se toca sin Flujo completo, CI exacta y ruta real.
   cada punto legitimo y con CRLF real, con la contradiccion roja en
   los dos saltos. 3.1 sigue sin marcar hasta el automator distinto
   sobre la cabeza nueva.
+- Automator distinto (2026-12-17) NO PROCEDE, W-A1 a W-A9 sobre
+  `216db8dc`: H1/H2 verdes, pero nueve supervivientes de mutacion
+  (initialize que tambien rechazaba con un objeto vacio, maxBytes,
+  10000 entradas, ratio desde 1 MiB y tope ffmpeg sin frontera
+  exacta, abort de la pagina antes del registro, workflows
+  ilegible que volvia lista vacia, symlink interno en checkRef y
+  contrato de tipos y E2E cambiables en silencio). Correccion del
+  autor (2.34), de raiz: un test de comportamiento o sello por
+  superviviente, cada mutacion cazada por su test sin contar el
+  HTML de docs, y cobertura del diff con el resto adjudicado. 3.1
+  sigue sin marcar hasta el automator distinto sobre la cabeza
+  nueva.
 - Estado vigente: 3.1 automator distinto sobre todo af000e7..cabeza
   nueva: pendiente; 3.2 revision focalizada, panel 4 y Opi sobre
   cabeza exacta: pendiente; 3.3 push/PR, CI vigilada y puerta de

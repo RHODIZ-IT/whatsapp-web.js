@@ -504,6 +504,31 @@ ledger automatico.
   panel 4, Opi, CI exacta con npm ci fresco y E2E, sesion real y
   npm audit pendientes.
 
+## W-A1 a W-A9 (2026-12-17, automator distinto NO PROCEDE sobre 216db8dc)
+
+- Supervivientes de mutacion, sin defecto de producto demostrado:
+  `Client.initialize` rechazaba igual con puppeteer vacio, las
+  fronteras exactas de RemoteWebCache (maxBytes), RemoteAuth
+  (10000 entradas, ratio desde 1 MiB) y ffmpeg (300000 ms) no
+  estaban pineadas, la marca de abort previa al registro en la
+  pagina no se ejercia, un workflows ilegible podia volver lista
+  vacia, checkRef podia callar un symlink interno y el contrato
+  de tipos AUT-7 y el E2E del consumidor cambiaban sin rojo. Una
+  caza solo por el HTML de docs no es puerta de comportamiento.
+- Correccion del autor (2.34): correccion-wa.test.js nombra el
+  error real de puppeteer, ejerce cada frontera por los dos lados
+  y la carrera de cancelacion entera, nombra el directorio
+  ilegible y el symlink interno, y pinea MediaRequestOptions linea
+  a linea con InterfaceController.d.ts y el E2E sellados por
+  SHA-256. La cobertura --per-file sigue en los ficheros medibles;
+  la linea cambiada de Client se mide ejecutada, el E2E queda
+  sellado y ejercido como consumidor, los tipos con tsc y sello, y
+  el resto del diff se adjudica linea a linea en la evidencia.
+  Sellos actualizados a proposito; verificacion en manos del
+  automator distinto sobre la cabeza nueva; 3.1 sin marcar.
+- Nada certificado: automator distinto otra vez, 1.5, focalizada,
+  panel 4, Opi, CI exacta, sesion real y npm audit pendientes.
+
 ## Cambios de contrato aceptados
 
 No es un cambio sin cambio: la superficie publica conserva sus nombres,

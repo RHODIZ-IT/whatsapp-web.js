@@ -306,6 +306,19 @@
       proposito en este mismo cambio. Candidato nuevo para automator
       distinto otra vez sobre todo af000e7..cabeza; 3.1 sin marcar y
       nada certificado.
+- [x] 2.34 W-A1 a W-A9 del automator distinto 2026-12-17 NO PROCEDE
+      sobre `216db8dc` (supervivientes de mutacion: initialize sin
+      puerta de comportamiento, fronteras exactas de RemoteWebCache,
+      RemoteAuth y ffmpeg sin pinear, carrera de cancelacion de la
+      pagina, directorio ilegible, symlink interno en checkRef,
+      contrato de tipos y E2E sin sello) y remediacion del autor en
+      VM105, de raiz: correccion-wa.test.js ejerce cada frontera
+      exacta y cada carrera por comportamiento y sella tipos y E2E,
+      con cada mutacion del automator cazada por su test y la
+      cobertura del diff medida con el resto adjudicado. Sellos
+      actualizados a proposito en este mismo cambio. Candidato nuevo
+      para automator distinto otra vez sobre todo af000e7..cabeza;
+      3.1 sin marcar y nada certificado.
 - [ ] 3.1 Test-automator distinto sobre todo el diff, dos veces.
 - [ ] 3.2 Revision focalizada, panel de 4 y Opi sobre cabeza exacta.
 - [ ] 3.3 Push/PR y CI vigilada cero errores/cero warnings; merge solo
