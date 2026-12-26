@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: structures/GroupNotification.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: structures/GroupNotification.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>'use strict';
+
+const Base = require('./Base');
+
+/**
+ * Represents a GroupNotification on WhatsApp
+ * @extends {Base}
+ */
+class GroupNotification extends Base {
+    constructor(client, data) {
+        super(client);
+
+        if (data) this._patch(data);
+    }
+
+    _patch(data) {
+        /**
+         * ID that represents the groupNotification
+         * @type {object}
+         */
+        this.id = Base._normalizeId(data.id);
+
+        /**
+         * Extra content
+         * @type {string}
+         */
+        this.body = data.body || '';
+
+        /**
+         * GroupNotification type
+         * @type {GroupNotificationTypes}
+         */
+        this.type = data.subtype;
+
+        /**
+         * Unix timestamp for when the groupNotification was created
+         * @type {number}
+         */
+        this.timestamp = data.t;
+
+        /**
+         * ID for the Chat that this groupNotification was sent for.
+         *
+         * @type {string}
+         */
+        this.chatId =
+            typeof data.id.remote === 'object'
+                ? data.id.remote._serialized || data.id.remote.$1
+                : data.id.remote;
+
+        /**
+         * ContactId for the user that produced the GroupNotification.
+         * @type {string}
+         */
+        this.author =
+            typeof data.author === 'object'
+                ? data.author._serialized || data.author.$1
+                : data.author;
+
+        /**
+         * Contact IDs for the users that were affected by this GroupNotification.
+         * @type {Array&lt;string>}
+         */
+        this.recipientIds = [];
+
+        if (data.recipients) {
+            this.recipientIds = data.recipients;
+        }
+
+        return super._patch(data);
+    }
+
+    /**
+     * Returns the Chat this groupNotification was sent in
+     * @returns {Promise&lt;Chat>}
+     */
+    getChat() {
+        return this.client.getChatById(this.chatId);
+    }
+
+    /**
+     * Returns the Contact this GroupNotification was produced by
+     * @returns {Promise&lt;Contact>}
+     */
+    getContact() {
+        return this.client.getContactById(this.author);
+    }
+
+    /**
+     * Returns the Contacts affected by this GroupNotification.
+     * @returns {Promise&lt;Array&lt;Contact>>}
+     */
+    async getRecipients() {
+        return await Promise.all(
+            this.recipientIds.map(
+                async (m) => await this.client.getContactById(m),
+            ),
+        );
+    }
+
+    /**
+     * Sends a message to the same chat this GroupNotification was produced in.
+     *
+     * @param {string|MessageMedia|Location} content
+     * @param {object} options
+     * @returns {Promise&lt;Message>}
+     */
+    async reply(content, options = {}) {
+        return this.client.sendMessage(this.chatId, content, options);
+    }
+}
+
+module.exports = GroupNotification;
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Base.html">Base</a></li><li><a href="BaseAuthStrategy.html">BaseAuthStrategy</a></li><li><a href="Broadcast.html">Broadcast</a></li><li><a href="BusinessContact.html">BusinessContact</a></li><li><a href="Buttons.html">Buttons</a></li><li><a href="Call.html">Call</a></li><li><a href="Channel.html">Channel</a></li><li><a href="Chat.html">Chat</a></li><li><a href="Client.html">Client</a></li><li><a href="ClientInfo.html">ClientInfo</a></li><li><a href="Contact.html">Contact</a></li><li><a href="GroupChat.html">GroupChat</a></li><li><a href="GroupNotification.html">GroupNotification</a></li><li><a href="InterfaceController.html">InterfaceController</a></li><li><a href="Label.html">Label</a></li><li><a href="List.html">List</a></li><li><a href="LocalAuth.html">LocalAuth</a></li><li><a href="LocalWebCache.html">LocalWebCache</a></li><li><a href="Location.html">Location</a></li><li><a href="Message.html">Message</a></li><li><a href="MessageMedia.html">MessageMedia</a></li><li><a href="NoAuth.html">NoAuth</a></li><li><a href="Order.html">Order</a></li><li><a href="Payment.html">Payment</a></li><li><a href="Poll.html">Poll</a></li><li><a href="PollVote.html">PollVote</a></li><li><a href="PrivateChat.html">PrivateChat</a></li><li><a href="PrivateContact.html">PrivateContact</a></li><li><a href="Product.html">Product</a></li><li><a href="Reaction.html">Reaction</a></li><li><a href="RemoteAuth.html">RemoteAuth</a></li><li><a href="RemoteWebCache.html">RemoteWebCache</a></li><li><a href="ScheduledEvent.html">ScheduledEvent</a></li><li><a href="Util.html">Util</a></li><li><a href="WebCache.html">WebCache</a></li></ul><h3>Events</h3><ul><li><a href="Client.html#event:auth_failure">auth_failure</a></li><li><a href="Client.html#event:authenticated">authenticated</a></li><li><a href="Client.html#event:change_battery">change_battery</a></li><li><a href="Client.html#event:change_state">change_state</a></li><li><a href="Client.html#event:chat_archived">chat_archived</a></li><li><a href="Client.html#event:chat_removed">chat_removed</a></li><li><a href="Client.html#event:contact_changed">contact_changed</a></li><li><a href="Client.html#event:disconnected">disconnected</a></li><li><a href="Client.html#event:group_admin_changed">group_admin_changed</a></li><li><a href="Client.html#event:group_join">group_join</a></li><li><a href="Client.html#event:group_leave">group_leave</a></li><li><a href="Client.html#event:group_membership_request">group_membership_request</a></li><li><a href="Client.html#event:group_update">group_update</a></li><li><a href="Client.html#event:incoming_call">incoming_call</a></li><li><a href="Client.html#event:media_uploaded">media_uploaded</a></li><li><a href="Client.html#event:message">message</a></li><li><a href="Client.html#event:message_ack">message_ack</a></li><li><a href="Client.html#event:message_ciphertext">message_ciphertext</a></li><li><a href="Client.html#event:message_ciphertext_failed">message_ciphertext_failed</a></li><li><a href="Client.html#event:message_create">message_create</a></li><li><a href="Client.html#event:message_edit">message_edit</a></li><li><a href="Client.html#event:message_reaction">message_reaction</a></li><li><a href="Client.html#event:message_revoke_everyone">message_revoke_everyone</a></li><li><a href="Client.html#event:message_revoke_me">message_revoke_me</a></li><li><a href="Client.html#event:qr">qr</a></li><li><a href="Client.html#event:ready">ready</a></li><li><a href="Client.html#event:vote_update">vote_update</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ChatTypes">ChatTypes</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#GroupNotificationTypes">GroupNotificationTypes</a></li><li><a href="global.html#MessageAck">MessageAck</a></li><li><a href="global.html#MessageTypes">MessageTypes</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#WAState">WAState</a></li><li><a href="global.html#exposeFunctionIfAbsent">exposeFunctionIfAbsent</a></li><li><a href="global.html#loadPuppeteer">loadPuppeteer</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

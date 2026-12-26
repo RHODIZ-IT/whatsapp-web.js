@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Home</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Home</h1>
+
+    
+
+
+
+    
+
+
+    <h3>whatsapp-web.js 1.34.8</h3>
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+    <section>
+        <article><div align="center">
+    <p>
+        <a href="https://wwebjs.dev">
+            <img src="https://github.com/wwebjs/Assets/blob/main/Collection/GitHub/whatsapp-web.js.png?raw=true"
+                title="whatsapp-web.js" alt="WWebJS Website" />
+        </a>
+    </p>
+    <p>
+        <a href="https://www.npmjs.com/package/whatsapp-web.js"><img
+                src="https://img.shields.io/npm/v/whatsapp-web.js.svg" alt="npm" /></a>
+        <a href="https://www.npmjs.com/package/whatsapp-web.js"><img alt="NPM Downloads"
+                src="https://img.shields.io/npm/d18m/whatsapp-web.js" /></a>
+        <a href="https://github.com/wwebjs/whatsapp-web.js/graphs/contributors"><img alt="GitHub contributors"
+                src="https://img.shields.io/github/contributors-anon/wwebjs/whatsapp-web.js" /></a>
+        <a href="https://depfu.com/github/wwebjs/whatsapp-web.js?project_id=9765"><img
+                src="https://badges.depfu.com/badges/4a65a0de96ece65fdf39e294e0c8dcba/overview.svg" alt="Depfu" /></a>
+        <a href="https://discord.wwebjs.dev"><img
+                src="https://img.shields.io/discord/698610475432411196.svg?logo=discord" alt="Discord server" /></a>
+    </p>
+</div>
+<h2>About</h2>
+<p>whatsapp‑web.js is a powerful <a href="https://nodejs.org/en/download/">Node.js</a> library that lets you interact with WhatsApp Web, making it easy to build a dynamic WhatsApp API with nearly all features of the web client. It uses <a href="https://pptr.dev/">Puppeteer</a> to access WhatsApp Web’s internal functions and runs them in a managed browser instance to reduce the risk of being blocked.</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/wwebjs/whatsapp-web.js">GitHub</a></li>
+<li><a href="https://guide.wwebjs.dev/guide">Guide</a> (<a href="https://github.com/wwebjs/wwebjs.dev/tree/main">source</a>)</li>
+<li><a href="https://docs.wwebjs.dev/">Documentation</a> (<a href="https://github.com/wwebjs/whatsapp-web.js/tree/main/docs">source</a>)</li>
+<li><a href="https://discord.wwebjs.dev">Discord Server</a></li>
+<li><a href="https://npmjs.org/package/whatsapp-web.js">npm</a></li>
+</ul>
+<h2>Installation</h2>
+<p><strong>Node.js <code>v18.0.0</code> or higher, is required.</strong></p>
+<pre class="prettyprint source lang-sh"><code>npm install whatsapp-web.js
+yarn add whatsapp-web.js
+pnpm add whatsapp-web.js
+</code></pre>
+<p>Having trouble installing? Take a peak at the <a href="https://guide.wwebjs.dev/guide">Guide</a> for more detailed instructions.</p>
+<h2>Example usage</h2>
+<pre class="prettyprint source lang-js"><code>const { Client } = require('whatsapp-web.js');
+const qrcode = require('qrcode-terminal');
+
+const client = new Client();
+
+client.on('qr', (qr) => {
+    qrcode.generate(qr, { small: true });
+});
+
+client.on('ready', () => {
+    console.log('Client is ready!');
+});
+
+client.on('message', (msg) => {
+    if (msg.body == '!ping') {
+        msg.reply('pong');
+    }
+});
+
+client.initialize();
+</code></pre>
+<p>Take a look at <a href="https://github.com/wwebjs/whatsapp-web.js/blob/main/example.js">example.js</a> for additional examples and use cases.<br>
+For more details on saving and restoring sessions, check out the <a href="https://wwebjs.dev/guide/creating-your-bot/authentication.html">Authentication Strategies</a>.</p>
+<h2>Supported features</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multi Device</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Send messages</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Receive messages</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Send media (images/audio/documents)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Send media (video)</td>
+<td>✅ <a href="https://wwebjs.dev/guide/creating-your-bot/handling-attachments.html#caveat-for-sending-videos-and-gifs">(requires Google Chrome)</a></td>
+</tr>
+<tr>
+<td>Send stickers</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Receive media (images/audio/video/documents)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Send contact cards</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Send location</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Send buttons</td>
+<td>❌ <a href="https://www.youtube.com/watch?v=hv1R1rLeVVE">(DEPRECATED)</a></td>
+</tr>
+<tr>
+<td>Send lists</td>
+<td>❌ <a href="https://www.youtube.com/watch?v=hv1R1rLeVVE">(DEPRECATED)</a></td>
+</tr>
+<tr>
+<td>Receive location</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Message replies</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Join groups by invite</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Get invite for group</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Modify group info (subject, description)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Modify group settings (send messages, edit info)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Add group participants</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Kick group participants</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Promote/demote group participants</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Mention users</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Mention groups</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Mute/unmute chats</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Block/unblock contacts</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Get contact info</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Get profile pictures</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Set user status message</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>React to messages</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Create polls</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Channels</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Vote in polls</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Communities</td>
+<td>🔜</td>
+</tr>
+</tbody>
+</table>
+<p>Something missing? Make an issue and let us know!</p>
+<h2>Supporting the project</h2>
+<p>You can support the maintainer of this project through the links below:</p>
+<ul>
+<li><a href="https://github.com/sponsors/wwebjs">Support via GitHub Sponsors</a></li>
+<li><a href="https://www.paypal.me/psla/">Support via PayPal</a></li>
+</ul>
+<h2>Contributing</h2>
+<p>Feel free to open pull requests; we welcome contributions! However, for significant changes, it's best to open an issue beforehand. Make sure to review our <a href="https://github.com/wwebjs/whatsapp-web.js/blob/main/.github/CONTRIBUTING.md">contribution guidelines</a> before creating a pull request. Before creating your own issue or pull request, always check to see if one already exists!</p>
+<h2>Disclaimer</h2>
+<p>This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp or any of its subsidiaries or its affiliates. The official WhatsApp website can be found at <a href="https://whatsapp.com">whatsapp.com</a>. &quot;WhatsApp&quot; as well as related names, marks, emblems and images are registered trademarks of their respective owners. Also it is not guaranteed you will not be blocked by using this method. WhatsApp does not allow bots or unofficial clients on their platform, so this shouldn't be considered totally safe.</p>
+<h2>License</h2>
+<p>Copyright 2019 Pedro S Lopez</p>
+<p>Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);<br>
+you may not use this project except in compliance with the License.<br>
+You may obtain a copy of the License at <a href="https:%5C/%5C/www.apache.org/licenses/LICENSE-2.0">https://www.apache.org/licenses/LICENSE-2.0</a>.</p>
+<p>Unless required by applicable law or agreed to in writing, software<br>
+distributed under the License is distributed on an &quot;AS IS&quot; BASIS,<br>
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<br>
+See the License for the specific language governing permissions and<br>
+limitations under the License.</p></article>
+    </section>
+
+
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Base.html">Base</a></li><li><a href="BaseAuthStrategy.html">BaseAuthStrategy</a></li><li><a href="Broadcast.html">Broadcast</a></li><li><a href="BusinessContact.html">BusinessContact</a></li><li><a href="Buttons.html">Buttons</a></li><li><a href="Call.html">Call</a></li><li><a href="Channel.html">Channel</a></li><li><a href="Chat.html">Chat</a></li><li><a href="Client.html">Client</a></li><li><a href="ClientInfo.html">ClientInfo</a></li><li><a href="Contact.html">Contact</a></li><li><a href="GroupChat.html">GroupChat</a></li><li><a href="GroupNotification.html">GroupNotification</a></li><li><a href="InterfaceController.html">InterfaceController</a></li><li><a href="Label.html">Label</a></li><li><a href="List.html">List</a></li><li><a href="LocalAuth.html">LocalAuth</a></li><li><a href="LocalWebCache.html">LocalWebCache</a></li><li><a href="Location.html">Location</a></li><li><a href="Message.html">Message</a></li><li><a href="MessageMedia.html">MessageMedia</a></li><li><a href="NoAuth.html">NoAuth</a></li><li><a href="Order.html">Order</a></li><li><a href="Payment.html">Payment</a></li><li><a href="Poll.html">Poll</a></li><li><a href="PollVote.html">PollVote</a></li><li><a href="PrivateChat.html">PrivateChat</a></li><li><a href="PrivateContact.html">PrivateContact</a></li><li><a href="Product.html">Product</a></li><li><a href="Reaction.html">Reaction</a></li><li><a href="RemoteAuth.html">RemoteAuth</a></li><li><a href="RemoteWebCache.html">RemoteWebCache</a></li><li><a href="ScheduledEvent.html">ScheduledEvent</a></li><li><a href="Util.html">Util</a></li><li><a href="WebCache.html">WebCache</a></li></ul><h3>Events</h3><ul><li><a href="Client.html#event:auth_failure">auth_failure</a></li><li><a href="Client.html#event:authenticated">authenticated</a></li><li><a href="Client.html#event:change_battery">change_battery</a></li><li><a href="Client.html#event:change_state">change_state</a></li><li><a href="Client.html#event:chat_archived">chat_archived</a></li><li><a href="Client.html#event:chat_removed">chat_removed</a></li><li><a href="Client.html#event:contact_changed">contact_changed</a></li><li><a href="Client.html#event:disconnected">disconnected</a></li><li><a href="Client.html#event:group_admin_changed">group_admin_changed</a></li><li><a href="Client.html#event:group_join">group_join</a></li><li><a href="Client.html#event:group_leave">group_leave</a></li><li><a href="Client.html#event:group_membership_request">group_membership_request</a></li><li><a href="Client.html#event:group_update">group_update</a></li><li><a href="Client.html#event:incoming_call">incoming_call</a></li><li><a href="Client.html#event:media_uploaded">media_uploaded</a></li><li><a href="Client.html#event:message">message</a></li><li><a href="Client.html#event:message_ack">message_ack</a></li><li><a href="Client.html#event:message_ciphertext">message_ciphertext</a></li><li><a href="Client.html#event:message_ciphertext_failed">message_ciphertext_failed</a></li><li><a href="Client.html#event:message_create">message_create</a></li><li><a href="Client.html#event:message_edit">message_edit</a></li><li><a href="Client.html#event:message_reaction">message_reaction</a></li><li><a href="Client.html#event:message_revoke_everyone">message_revoke_everyone</a></li><li><a href="Client.html#event:message_revoke_me">message_revoke_me</a></li><li><a href="Client.html#event:qr">qr</a></li><li><a href="Client.html#event:ready">ready</a></li><li><a href="Client.html#event:vote_update">vote_update</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ChatTypes">ChatTypes</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#GroupNotificationTypes">GroupNotificationTypes</a></li><li><a href="global.html#MessageAck">MessageAck</a></li><li><a href="global.html#MessageTypes">MessageTypes</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#WAState">WAState</a></li><li><a href="global.html#exposeFunctionIfAbsent">exposeFunctionIfAbsent</a></li><li><a href="global.html#loadPuppeteer">loadPuppeteer</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
