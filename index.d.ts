@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { Readable } from 'stream';
-import { RequestInit } from 'node-fetch';
+// RequestInit: global de Node >=22.12, tipos declarados en
+// @types/node (dependencia exacta); puerta tsc en CI.
 import * as puppeteer from 'puppeteer';
 import InterfaceController from './src/util/InterfaceController';
 
@@ -710,8 +711,7 @@ declare namespace WAWebJS {
          * @default undefined */
         evalOnNewDoc?: Function;
         /** Puppeteer launch options. View docs here: https://github.com/puppeteer/puppeteer/ */
-        puppeteer?: puppeteer.PuppeteerNodeLaunchOptions &
-            puppeteer.ConnectOptions;
+        puppeteer?: puppeteer.LaunchOptions & puppeteer.ConnectOptions;
         /** Determines how to save and restore sessions. Will use LegacySessionAuth if options.session is set. Otherwise, NoAuth will be used. */
         authStrategy?: AuthStrategy;
         /** The version of WhatsApp Web to use. Use options.webVersionCache to configure how the version is retrieved. */
@@ -772,6 +772,10 @@ declare namespace WAWebJS {
         type: 'remote';
         remotePath: string;
         strict?: boolean;
+        /** Hard deadline for the remote fetch, in milliseconds */
+        timeoutMs?: number;
+        /** Maximum response size in bytes (default 64 MiB) */
+        maxBytes?: number;
     }
 
     export interface NoWebCacheOptions {
@@ -1615,7 +1619,49 @@ declare namespace WAWebJS {
         client?: Client;
         filename?: string;
         unsafeMime?: boolean;
-        reqOptions?: RequestInit;
+        reqOptions?: MediaRequestOptions;
+    }
+
+    /**
+     * The serializable subset of RequestInit that both fromUrl routes
+     * (Node and the Puppeteer page) honour identically, plus the
+     * bounded download contract. AUT-1 (2026-12-16): this used to
+     * extend RequestInit whole, but FormData, streams, duplex or a
+     * dispatcher cannot cross to the page and were lost or died
+     * there; they are now rejected by name instead of promised.
+     * Headers arrive whole on both routes and signal really cancels
+     * the page download too. AUT-3: the Fetch Standard forbidden
+     * headers (cookie, host, content-length, origin, referer,
+     * set-cookie, te, via and the rest of that list, anything
+     * starting proxy- or sec-, and method overrides towards
+     * CONNECT/TRACE/TRACK) are rejected by name in Node on both
+     * routes, because the page fetch would drop them silently; a
+     * caller who needs a cookie must let the page own it.
+     */
+    export interface MediaRequestOptions {
+        method?: string;
+        headers?: HeadersInit;
+        body?:
+            | string
+            | URLSearchParams
+            | ArrayBuffer
+            | ArrayBufferView
+            | Blob
+            | null;
+        referrer?: string;
+        referrerPolicy?: ReferrerPolicy;
+        mode?: RequestMode;
+        credentials?: RequestCredentials;
+        cache?: RequestCache;
+        redirect?: RequestRedirect;
+        integrity?: string;
+        keepalive?: boolean;
+        priority?: RequestPriority;
+        signal?: AbortSignal | null;
+        /** Maximum response size in bytes (0 = 256 MiB cap) */
+        size?: number;
+        /** Hard deadline for headers and body, in milliseconds */
+        timeoutMs?: number;
     }
 
     /** Common metadata for media attached to a message */

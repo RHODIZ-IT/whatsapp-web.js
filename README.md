@@ -153,6 +153,6 @@ limitations under the License.
 [deprecated-video]: https://www.youtube.com/watch?v=hv1R1rLeVVE
 [gitHub-sponsors]: https://github.com/sponsors/wwebjs
 [support-payPal]: https://www.paypal.me/psla/
-[contributing]: .github/CONTRIBUTING.md
+[contributing]: https://github.com/wwebjs/whatsapp-web.js/blob/main/.github/CONTRIBUTING.md
 [whatsapp]: https://whatsapp.com
 [puppeteer]: https://pptr.dev/
