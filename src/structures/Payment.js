@@ -1,5 +1,9 @@
 const Base = require('./Base');
 
+/**
+ * Represents a Payment on WhatsApp
+ * @extends {Base}
+ */
 class Payment extends Base {
     constructor(client, data) {
         super(client);
