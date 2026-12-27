@@ -6,56 +6,44 @@ name: RHODIZ CI + E2E
 # como consumidor limpio, API publica usada y Chromium real de puppeteer
 # levantado contra una pagina HTTP local.
 on:
-  pull_request:
-    branches: [main]
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
 permissions:
-  contents: read
+    contents: read
 jobs:
-  ci-e2e:
-    name: CI + E2E paquete
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - name: Instalar y lint
-        run: |
-          npm ci --ignore-scripts
-          npm run lint
-      - name: E2E paquete instalado como consumidor + Chromium real
-        run: |
-          set -euo pipefail
-          TARBALL=$(npm pack --silent)
-          mkdir -p "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
-          npm init -y >/dev/null
-          npm install --ignore-scripts "$GITHUB_WORKSPACE/$TARBALL"
-          npx --yes puppeteer browsers install chrome
-          cat > e2e.cjs <<'JS'
-          const assert = require('assert');
-          const http = require('http');
-          const { Client, LocalAuth, Location, Poll, version } = require('whatsapp-web.js');
-          (async () => {
-            assert.ok(version);
-            const loc = new Location(29.7, -95.2, { name: 'E2E', address: 'local' });
-            assert.strictEqual(loc.latitude, 29.7);
-            assert.ok(new Poll('q', ['a', 'b']));
-            const client = new Client({ authStrategy: new LocalAuth({ clientId: 'e2e', dataPath: './auth' }) });
-            assert.ok(client && typeof client.initialize === 'function');
-            const srv = http.createServer((q, r) => { r.end('<title>e2e</title><h1>hola</h1>'); });
-            await new Promise((res) => srv.listen(0, '127.0.0.1', res));
-            const puppeteer = require('puppeteer');
-            const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
-            try {
-              const page = await browser.newPage();
-              await page.goto(`http://127.0.0.1:${srv.address().port}/`);
-              assert.strictEqual(await page.title(), 'e2e');
-              assert.strictEqual(await page.$eval('h1', (e) => e.textContent), 'hola');
-            } finally { await browser.close(); srv.close(); }
-            console.log('E2E whatsapp-web.js OK: paquete consumidor, API y Chromium real; sesion WhatsApp no simulada');
-          })().catch((e) => { console.error(e); process.exit(1); });
-          JS
-          node e2e.cjs
+    ci-e2e:
+        name: CI + E2E paquete
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+              with:
+                  node-version: '22.12.0'
+            - name: Instalar y lint
+              run: |
+                  npm ci --ignore-scripts
+                  node tools/rhodiz/ci-guard.js
+                  npm run lint
+                  npm run format:check
+                  npm run types:check
+                  npm run test:rhodiz
+                  npm run coverage
+                  npm run docs:check
+                  npm audit
+            - name: E2E paquete instalado como consumidor + Chromium real
+              run: |
+                  set -euo pipefail
+                  TARBALL=$(npm pack --silent)
+                  mkdir -p "$RUNNER_TEMP/consumer"
+                  cd "$RUNNER_TEMP/consumer"
+                  npm init -y >/dev/null
+                  npm install --ignore-scripts "$GITHUB_WORKSPACE/$TARBALL"
+                  npm audit
+                  "$GITHUB_WORKSPACE/node_modules/.bin/puppeteer" browsers install chrome@160.0.8195.19
+                  cp "$GITHUB_WORKSPACE/tools/rhodiz/e2e-consumer.cjs" .
+                  node e2e-consumer.cjs
