@@ -1,46 +1,41 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta name="generator" content="JSDoc 3.6.11">
-  <meta charset="utf-8">
-  <title>whatsapp-web.js 1.34.8 &raquo; Source: structures/Message.js</title>
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Karla:400,400i,700,700i" type="text/css">
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Noto+Serif:400,400i,700,700i" type="text/css">
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Inconsolata:500" type="text/css">
-  <link href="css/baseline.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <title>JSDoc: Source: structures/Message.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
 </head>
 
-<body onload="prettyPrint()">
-  <nav id="jsdoc-navbar" role="navigation" class="jsdoc-navbar">
-    <div id="jsdoc-navbar-container">
-      <div id="jsdoc-navbar-content">
-        <a href="index.html" class="jsdoc-navbar-package-name">whatsapp-web.<wbr>js 1.<wbr>34.<wbr>8</a>
-      </div>
-    </div>
-  </nav>
-  <div id="jsdoc-body-container">
-    <div id="jsdoc-content">
-      <div id="jsdoc-content-container">
-        <div id="jsdoc-banner" role="banner">
-        </div>
-        <div id="jsdoc-main" role="main">
-          <header class="page-header">
-            <h1>Source: structures/Message.js</h1>
-          </header>
-          <article>
-            <pre class="prettyprint linenums"><code>&#x27;use strict&#x27;;
+<body>
 
-const { Readable } &#x3D; require(&#x27;stream&#x27;);
-const Base &#x3D; require(&#x27;./Base&#x27;);
-const MessageMedia &#x3D; require(&#x27;./MessageMedia&#x27;);
-const Location &#x3D; require(&#x27;./Location&#x27;);
-const Order &#x3D; require(&#x27;./Order&#x27;);
-const Payment &#x3D; require(&#x27;./Payment&#x27;);
-const Reaction &#x3D; require(&#x27;./Reaction&#x27;);
-const Contact &#x3D; require(&#x27;./Contact&#x27;);
-const ScheduledEvent &#x3D; require(&#x27;./ScheduledEvent&#x27;); // eslint-disable-line no-unused-vars
-const { MessageTypes } &#x3D; require(&#x27;../util/Constants&#x27;);
+<div id="main">
+
+    <h1 class="page-title">Source: structures/Message.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>'use strict';
+
+const { Readable } = require('stream');
+const Base = require('./Base');
+const MessageMedia = require('./MessageMedia');
+const Location = require('./Location');
+const Order = require('./Order');
+const Payment = require('./Payment');
+const Reaction = require('./Reaction');
+const Contact = require('./Contact');
+const ScheduledEvent = require('./ScheduledEvent'); // eslint-disable-line no-unused-vars
+const { MessageTypes } = require('../util/Constants');
 
 /**
  * Represents a Message on WhatsApp
@@ -54,13 +49,13 @@ class Message extends Base {
     }
 
     _patch(data) {
-        this._data &#x3D; data;
+        this._data = data;
 
         /**
-         * MediaKey that represents the sticker &#x27;ID&#x27;
+         * MediaKey that represents the sticker 'ID'
          * @type {string}
          */
-        this.mediaKey &#x3D; data.mediaKey;
+        this.mediaKey = data.mediaKey;
 
         /**
          * ID that represents the message
@@ -68,46 +63,46 @@ class Message extends Base {
          */
         // Normalize id: WhatsApp Web changed _serialized to $1 in 2026-07 update.
         // Keep _serialized always populated for backward compatibility.
-        this.id &#x3D; Base._normalizeId(data.id);
+        this.id = Base._normalizeId(data.id);
 
         /**
          * ACK status for the message
          * @type {MessageAck}
          */
-        this.ack &#x3D; data.ack;
+        this.ack = data.ack;
 
         /**
          * Indicates if the message has media available for download
          * @type {boolean}
          */
-        this.hasMedia &#x3D; Boolean(data.directPath);
+        this.hasMedia = Boolean(data.directPath);
 
         /**
          * Message content
          * @type {string}
          */
-        this.body &#x3D; this.hasMedia
-            ? data.caption || &#x27;&#x27;
-            : data.body || data.pollName || data.eventName || &#x27;&#x27;;
+        this.body = this.hasMedia
+            ? data.caption || ''
+            : data.body || data.pollName || data.eventName || '';
 
         /**
          * Message type
          * @type {MessageTypes}
          */
-        this.type &#x3D; data.type;
+        this.type = data.type;
 
         /**
          * Unix timestamp for when the message was created
          * @type {number}
          */
-        this.timestamp &#x3D; data.t;
+        this.timestamp = data.t;
 
         /**
          * ID for the Chat that this message was sent to, except if the message was sent by the current user.
          * @type {string}
          */
-        this.from &#x3D;
-            typeof data.from &#x3D;&#x3D;&#x3D; &#x27;object&#x27; &amp;amp;&amp;amp; data.from !&#x3D;&#x3D; null
+        this.from =
+            typeof data.from === 'object' &amp;&amp; data.from !== null
                 ? data.from._serialized || data.from.$1
                 : data.from;
 
@@ -118,8 +113,8 @@ class Message extends Base {
          * If the message is sent by another user, it will be the ID for the current user.
          * @type {string}
          */
-        this.to &#x3D;
-            typeof data.to &#x3D;&#x3D;&#x3D; &#x27;object&#x27; &amp;amp;&amp;amp; data.to !&#x3D;&#x3D; null
+        this.to =
+            typeof data.to === 'object' &amp;&amp; data.to !== null
                 ? data.to._serialized || data.to.$1
                 : data.to;
 
@@ -127,8 +122,8 @@ class Message extends Base {
          * If the message was sent to a group, this field will contain the user that sent the message.
          * @type {string}
          */
-        this.author &#x3D;
-            typeof data.author &#x3D;&#x3D;&#x3D; &#x27;object&#x27; &amp;amp;&amp;amp; data.author !&#x3D;&#x3D; null
+        this.author =
+            typeof data.author === 'object' &amp;&amp; data.author !== null
                 ? data.author._serialized || data.author.$1
                 : data.author;
 
@@ -136,18 +131,18 @@ class Message extends Base {
          * String that represents from which device type the message was sent
          * @type {string}
          */
-        this.deviceType &#x3D;
-            typeof data.id.id &#x3D;&#x3D;&#x3D; &#x27;string&#x27; &amp;amp;&amp;amp; data.id.id.length &gt; 25
-                ? &#x27;android&#x27;
-                : typeof data.id.id &#x3D;&#x3D;&#x3D; &#x27;string&#x27; &amp;amp;&amp;amp;
-                    data.id.id.substring(0, 2) &#x3D;&#x3D;&#x3D; &#x27;3A&#x27;
-                  ? &#x27;ios&#x27;
-                  : &#x27;web&#x27;;
+        this.deviceType =
+            typeof data.id.id === 'string' &amp;&amp; data.id.id.length > 25
+                ? 'android'
+                : typeof data.id.id === 'string' &amp;&amp;
+                    data.id.id.substring(0, 2) === '3A'
+                  ? 'ios'
+                  : 'web';
         /**
          * Indicates if the message was forwarded
          * @type {boolean}
          */
-        this.isForwarded &#x3D; data.isForwarded;
+        this.isForwarded = data.isForwarded;
 
         /**
          * Indicates how many times the message was forwarded.
@@ -155,63 +150,63 @@ class Message extends Base {
          * The maximum value is 127.
          * @type {number}
          */
-        this.forwardingScore &#x3D; data.forwardingScore || 0;
+        this.forwardingScore = data.forwardingScore || 0;
 
         /**
          * Indicates if the message is a status update
          * @type {boolean}
          */
-        this.isStatus &#x3D;
-            data.isStatusV3 || data.id.remote &#x3D;&#x3D;&#x3D; &#x27;status@broadcast&#x27;;
+        this.isStatus =
+            data.isStatusV3 || data.id.remote === 'status@broadcast';
 
         /**
          * Indicates if the message was starred
          * @type {boolean}
          */
-        this.isStarred &#x3D; data.star;
+        this.isStarred = data.star;
 
         /**
          * Indicates if the message was a broadcast
          * @type {boolean}
          */
-        this.broadcast &#x3D; data.broadcast;
+        this.broadcast = data.broadcast;
 
         /**
          * Indicates if the message was sent by the current user
          * @type {boolean}
          */
-        this.fromMe &#x3D; data.id.fromMe;
+        this.fromMe = data.id.fromMe;
 
         /**
          * Indicates if the message was sent as a reply to another message.
          * @type {boolean}
          */
-        this.hasQuotedMsg &#x3D; data.quotedMsg ? true : false;
+        this.hasQuotedMsg = data.quotedMsg ? true : false;
 
         /**
          * Indicates whether there are reactions to the message
          * @type {boolean}
          */
-        this.hasReaction &#x3D; data.hasReaction ? true : false;
+        this.hasReaction = data.hasReaction ? true : false;
 
         /**
          * Indicates the duration of the message in seconds
          * @type {string}
          */
-        this.duration &#x3D; data.duration ? data.duration : undefined;
+        this.duration = data.duration ? data.duration : undefined;
 
         /**
-         * Location information contained in the message, if the message is type &quot;location&quot;
+         * Location information contained in the message, if the message is type "location"
          * @type {Location}
          */
-        this.location &#x3D; (() &#x3D;&gt; {
-            if (data.type !&#x3D;&#x3D; MessageTypes.LOCATION) {
+        this.location = (() => {
+            if (data.type !== MessageTypes.LOCATION) {
                 return undefined;
             }
             let description;
-            if (data.loc &amp;amp;&amp;amp; typeof data.loc &#x3D;&#x3D;&#x3D; &#x27;string&#x27;) {
-                let splitted &#x3D; data.loc.split(&#x27;\n&#x27;);
-                description &#x3D; {
+            if (data.loc &amp;&amp; typeof data.loc === 'string') {
+                let splitted = data.loc.split('\n');
+                description = {
                     name: splitted[0],
                     address: splitted[1],
                     url: data.clientUrl,
@@ -222,12 +217,12 @@ class Message extends Base {
 
         /**
          * List of vCards contained in the message.
-         * @type {Array&amp;lt;string&gt;}
+         * @type {Array&lt;string>}
          */
-        this.vCards &#x3D;
-            data.type &#x3D;&#x3D;&#x3D; MessageTypes.CONTACT_CARD_MULTI
-                ? data.vcardList.map((c) &#x3D;&gt; c.vcard)
-                : data.type &#x3D;&#x3D;&#x3D; MessageTypes.CONTACT_CARD
+        this.vCards =
+            data.type === MessageTypes.CONTACT_CARD_MULTI
+                ? data.vcardList.map((c) => c.vcard)
+                : data.type === MessageTypes.CONTACT_CARD
                   ? [data.body]
                   : [];
 
@@ -235,20 +230,20 @@ class Message extends Base {
          * Group Invite Data
          * @type {object}
          */
-        this.inviteV4 &#x3D;
-            data.type &#x3D;&#x3D;&#x3D; MessageTypes.GROUP_INVITE
+        this.inviteV4 =
+            data.type === MessageTypes.GROUP_INVITE
                 ? {
                       inviteCode: data.inviteCode,
                       inviteCodeExp: data.inviteCodeExp,
                       groupId: data.inviteGrp,
                       groupName: data.inviteGrpName,
                       fromId:
-                          typeof data.from &#x3D;&#x3D;&#x3D; &#x27;object&#x27; &amp;amp;&amp;amp;
+                          typeof data.from === 'object' &amp;&amp;
                           (data.from._serialized || data.from.$1)
                               ? data.from._serialized || data.from.$1
                               : data.from,
                       toId:
-                          typeof data.to &#x3D;&#x3D;&#x3D; &#x27;object&#x27; &amp;amp;&amp;amp;
+                          typeof data.to === 'object' &amp;&amp;
                           (data.to._serialized || data.to.$1)
                               ? data.to._serialized || data.to.$1
                               : data.to,
@@ -259,7 +254,7 @@ class Message extends Base {
          * Indicates the mentions in the message body.
          * @type {string[]}
          */
-        this.mentionedIds &#x3D; data.mentionedJidList || [];
+        this.mentionedIds = data.mentionedJidList || [];
 
         /**
          * @typedef {Object} GroupMention
@@ -271,59 +266,59 @@ class Message extends Base {
          * Indicates whether there are group mentions in the message body
          * @type {GroupMention[]}
          */
-        this.groupMentions &#x3D; data.groupMentions || [];
+        this.groupMentions = data.groupMentions || [];
 
         /**
          * Order ID for message type ORDER
          * @type {string}
          */
-        this.orderId &#x3D; data.orderId ? data.orderId : undefined;
+        this.orderId = data.orderId ? data.orderId : undefined;
         /**
          * Order Token for message type ORDER
          * @type {string}
          */
-        this.token &#x3D; data.token ? data.token : undefined;
+        this.token = data.token ? data.token : undefined;
 
         /**
          * Indicates whether the message is a Gif
          * @type {boolean}
          */
-        this.isGif &#x3D; Boolean(data.isGif);
+        this.isGif = Boolean(data.isGif);
 
         /**
          * Indicates if the message will disappear after it expires
          * @type {boolean}
          */
-        this.isEphemeral &#x3D; data.isEphemeral;
+        this.isEphemeral = data.isEphemeral;
 
         /** Title */
         if (data.title) {
-            this.title &#x3D; data.title;
+            this.title = data.title;
         }
 
         /** Description */
         if (data.description) {
-            this.description &#x3D; data.description;
+            this.description = data.description;
         }
 
         /** Business Owner JID */
         if (data.businessOwnerJid) {
-            this.businessOwnerJid &#x3D; data.businessOwnerJid;
+            this.businessOwnerJid = data.businessOwnerJid;
         }
 
         /** Product ID */
         if (data.productId) {
-            this.productId &#x3D; data.productId;
+            this.productId = data.productId;
         }
 
         /** Last edit time */
         if (data.latestEditSenderTimestampMs) {
-            this.latestEditSenderTimestampMs &#x3D; data.latestEditSenderTimestampMs;
+            this.latestEditSenderTimestampMs = data.latestEditSenderTimestampMs;
         }
 
         /** Last edit message author */
         if (data.latestEditMsgKey) {
-            this.latestEditMsgKey &#x3D; data.latestEditMsgKey;
+            this.latestEditMsgKey = data.latestEditMsgKey;
         }
 
         /**
@@ -331,46 +326,46 @@ class Message extends Base {
          * Can be used to retrieve the ID of an original message that was revoked.
          */
         if (data.protocolMessageKey) {
-            this.protocolMessageKey &#x3D; data.protocolMessageKey;
+            this.protocolMessageKey = data.protocolMessageKey;
         }
 
         /**
          * Links included in the message.
-         * @type {Array&amp;lt;{link: string, isSuspicious: boolean}&gt;}
+         * @type {Array&lt;{link: string, isSuspicious: boolean}>}
          *
          */
-        this.links &#x3D; data.links;
+        this.links = data.links;
 
         /** Buttons */
         if (data.dynamicReplyButtons) {
-            this.dynamicReplyButtons &#x3D; data.dynamicReplyButtons;
+            this.dynamicReplyButtons = data.dynamicReplyButtons;
         }
 
         /** Selected Button Id **/
         if (data.selectedButtonId) {
-            this.selectedButtonId &#x3D; data.selectedButtonId;
+            this.selectedButtonId = data.selectedButtonId;
         }
 
         /** Selected List row Id **/
         if (
-            data.listResponse &amp;amp;&amp;amp;
+            data.listResponse &amp;&amp;
             data.listResponse.singleSelectReply.selectedRowId
         ) {
-            this.selectedRowId &#x3D;
+            this.selectedRowId =
                 data.listResponse.singleSelectReply.selectedRowId;
         }
 
-        if (this.type &#x3D;&#x3D;&#x3D; MessageTypes.POLL_CREATION) {
-            this.pollName &#x3D; data.pollName;
-            this.pollOptions &#x3D; data.pollOptions;
-            this.allowMultipleAnswers &#x3D; Boolean(
+        if (this.type === MessageTypes.POLL_CREATION) {
+            this.pollName = data.pollName;
+            this.pollOptions = data.pollOptions;
+            this.allowMultipleAnswers = Boolean(
                 !data.pollSelectableOptionsCount,
             );
-            this.pollInvalidated &#x3D; data.pollInvalidated;
-            this.isSentCagPollCreation &#x3D; data.isSentCagPollCreation;
-            this.messageSecret &#x3D; data.messageSecret
+            this.pollInvalidated = data.pollInvalidated;
+            this.isSentCagPollCreation = data.isSentCagPollCreation;
+            this.messageSecret = data.messageSecret
                 ? Object.keys(data.messageSecret).map(
-                      (key) &#x3D;&gt; data.messageSecret[key],
+                      (key) => data.messageSecret[key],
                   )
                 : [];
         }
@@ -383,17 +378,17 @@ class Message extends Base {
     }
 
     /**
-     * Reloads this Message object&#x27;s data in-place with the latest values from WhatsApp Web.
+     * Reloads this Message object's data in-place with the latest values from WhatsApp Web.
      * Note that the Message must still be in the web app cache for this to work, otherwise will return null.
-     * @returns {Promise&amp;lt;Message&gt;}
+     * @returns {Promise&lt;Message>}
      */
     async reload() {
-        const newData &#x3D; await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
-            const msg &#x3D;
-                window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+        const newData = await this.client.pupPage.evaluate(async (msgId) => {
+            const msg =
+                window.require('WAWebCollections').Msg.get(msgId) ||
                 (
                     await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .Msg.getMessagesById([msgId])
                 )?.messages?.[0];
             if (!msg) return null;
@@ -416,7 +411,7 @@ class Message extends Base {
 
     /**
      * Returns the Chat this message was sent in
-     * @returns {Promise&amp;lt;Chat&gt;}
+     * @returns {Promise&lt;Chat>}
      */
     getChat() {
         return this.client.getChatById(this._getChatId());
@@ -424,7 +419,7 @@ class Message extends Base {
 
     /**
      * Returns the Contact this message was sent from
-     * @returns {Promise&amp;lt;Contact&gt;}
+     * @returns {Promise&lt;Contact>}
      */
     getContact() {
         return this.client.getContactById(this.author || this.from);
@@ -432,14 +427,14 @@ class Message extends Base {
 
     /**
      * Returns the Contacts mentioned in this message
-     * @returns {Promise&amp;lt;Array&amp;lt;Contact&gt;&gt;}
+     * @returns {Promise&lt;Array&lt;Contact>>}
      */
     async getMentions() {
         return await Promise.all(
             this.mentionedIds.map(
-                async (m) &#x3D;&gt;
+                async (m) =>
                     await this.client.getContactById(
-                        typeof m &#x3D;&#x3D;&#x3D; &#x27;string&#x27; ? m : m._serialized,
+                        typeof m === 'string' ? m : m._serialized,
                     ),
             ),
         );
@@ -447,12 +442,12 @@ class Message extends Base {
 
     /**
      * Returns groups mentioned in this message
-     * @returns {Promise&amp;lt;Array&amp;lt;GroupChat&gt;&gt;}
+     * @returns {Promise&lt;Array&lt;GroupChat>>}
      */
     async getGroupMentions() {
         return await Promise.all(
             this.groupMentions.map(
-                async (m) &#x3D;&gt;
+                async (m) =>
                     await this.client.getChatById(m.groupJid._serialized),
             ),
         );
@@ -460,21 +455,21 @@ class Message extends Base {
 
     /**
      * Returns the quoted message, if any
-     * @returns {Promise&amp;lt;Message&gt;}
+     * @returns {Promise&lt;Message>}
      */
     async getQuotedMessage() {
         if (!this.hasQuotedMsg) return undefined;
 
-        const quotedMsg &#x3D; await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
-            const msg &#x3D;
-                window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+        const quotedMsg = await this.client.pupPage.evaluate(async (msgId) => {
+            const msg =
+                window.require('WAWebCollections').Msg.get(msgId) ||
                 (
                     await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .Msg.getMessagesById([msgId])
                 )?.messages?.[0];
-            const quotedMsg &#x3D; window
-                .require(&#x27;WAWebQuotedMsgModelUtils&#x27;)
+            const quotedMsg = window
+                .require('WAWebQuotedMsgModelUtils')
                 .getQuotedMsgObj(msg);
             return window.WWebJS.getMessageModel(quotedMsg);
         }, this.id._serialized);
@@ -490,14 +485,14 @@ class Message extends Base {
      * @param {string|MessageMedia|Location} content
      * @param {string} [chatId]
      * @param {MessageSendOptions} [options]
-     * @returns {Promise&amp;lt;Message&gt;}
+     * @returns {Promise&lt;Message>}
      */
-    async reply(content, chatId, options &#x3D; {}) {
+    async reply(content, chatId, options = {}) {
         if (!chatId) {
-            chatId &#x3D; this._getChatId();
+            chatId = this._getChatId();
         }
 
-        options &#x3D; {
+        options = {
             ...options,
             quotedMessageId: this.id._serialized,
         };
@@ -516,7 +511,7 @@ class Message extends Base {
 
     /**
      * Accept Group V4 Invite
-     * @returns {Promise&amp;lt;Object&gt;}
+     * @returns {Promise&lt;Object>}
      */
     async acceptGroupV4Invite() {
         return await this.client.acceptGroupV4Invite(this.inviteV4);
@@ -529,10 +524,10 @@ class Message extends Base {
      * @returns {Promise}
      */
     async forward(chat) {
-        const chatId &#x3D; typeof chat &#x3D;&#x3D;&#x3D; &#x27;string&#x27; ? chat : chat.id._serialized;
+        const chatId = typeof chat === 'string' ? chat : chat.id._serialized;
 
         await this.client.pupPage.evaluate(
-            async (msgId, chatId) &#x3D;&gt; {
+            async (msgId, chatId) => {
                 return window.WWebJS.forwardMessage(chatId, msgId);
             },
             this.id._serialized,
@@ -542,16 +537,16 @@ class Message extends Base {
 
     /**
      * Downloads and returns the attached message media
-     * @returns {Promise&amp;lt;MessageMedia|undefined&gt;}
+     * @returns {Promise&lt;MessageMedia|undefined>}
      */
     async downloadMedia() {
         if (!this.hasMedia) return undefined;
 
-        const result &#x3D; await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
-            const resolved &#x3D; await window.WWebJS.resolveMediaBlob(msgId);
+        const result = await this.client.pupPage.evaluate(async (msgId) => {
+            const resolved = await window.WWebJS.resolveMediaBlob(msgId);
             if (!resolved) return null;
 
-            const data &#x3D; await window.WWebJS.arrayBufferToBase64Async(
+            const data = await window.WWebJS.arrayBufferToBase64Async(
                 await resolved.blob.arrayBuffer(),
             );
             return {
@@ -574,15 +569,15 @@ class Message extends Base {
     /**
      * Like downloadMedia(), but returns a Readable stream instead of loading the entire file into memory.
      * @param {Object} [options]
-     * @param {number} [options.chunkSize&#x3D;10485760] Size in bytes of each chunk read from the browser (default 10MB)
-     * @returns {Promise&amp;lt;MessageMediaStream|undefined&gt;} undefined if media is unavailable
+     * @param {number} [options.chunkSize=10485760] Size in bytes of each chunk read from the browser (default 10MB)
+     * @returns {Promise&lt;MessageMediaStream|undefined>} undefined if media is unavailable
      */
-    async downloadMediaStream({ chunkSize &#x3D; 10 * 1024 * 1024 } &#x3D; {}) {
+    async downloadMediaStream({ chunkSize = 10 * 1024 * 1024 } = {}) {
         if (!this.hasMedia) return undefined;
 
-        const blobHandle &#x3D; await this.client.pupPage.evaluateHandle(
-            async (msgId) &#x3D;&gt; {
-                const result &#x3D; await window.WWebJS.resolveMediaBlob(msgId);
+        const blobHandle = await this.client.pupPage.evaluateHandle(
+            async (msgId) => {
+                const result = await window.WWebJS.resolveMediaBlob(msgId);
                 return result?.blob ?? null;
             },
             this.id._serialized,
@@ -590,9 +585,9 @@ class Message extends Base {
 
         let metadata;
         try {
-            metadata &#x3D; await blobHandle.evaluate((blob, msgId) &#x3D;&gt; {
+            metadata = await blobHandle.evaluate((blob, msgId) => {
                 if (!blob) return null;
-                const msg &#x3D; window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId);
+                const msg = window.require('WAWebCollections').Msg.get(msgId);
                 return {
                     blobSize: blob.size,
                     mimetype: msg?.mimetype,
@@ -601,31 +596,31 @@ class Message extends Base {
                 };
             }, this.id._serialized);
         } catch (err) {
-            await blobHandle.dispose().catch(() &#x3D;&gt; {});
+            await blobHandle.dispose().catch(() => {});
             throw err;
         }
         if (!metadata) {
-            await blobHandle.dispose().catch(() &#x3D;&gt; {});
+            await blobHandle.dispose().catch(() => {});
             return undefined;
         }
 
-        const { blobSize, ...rest } &#x3D; metadata;
+        const { blobSize, ...rest } = metadata;
 
         async function* readChunks() {
             try {
-                for (let offset &#x3D; 0; offset &amp;lt; blobSize; offset +&#x3D; chunkSize) {
-                    const base64 &#x3D; await blobHandle.evaluate(
-                        async (blob, s, e) &#x3D;&gt;
+                for (let offset = 0; offset &lt; blobSize; offset += chunkSize) {
+                    const base64 = await blobHandle.evaluate(
+                        async (blob, s, e) =>
                             window.WWebJS.arrayBufferToBase64Async(
                                 await blob.slice(s, e).arrayBuffer(),
                             ),
                         offset,
                         offset + chunkSize,
                     );
-                    yield Buffer.from(base64, &#x27;base64&#x27;);
+                    yield Buffer.from(base64, 'base64');
                 }
             } finally {
-                await blobHandle.dispose().catch(() &#x3D;&gt; {});
+                await blobHandle.dispose().catch(() => {});
             }
         }
 
@@ -635,61 +630,61 @@ class Message extends Base {
     /**
      * Deletes a message from the chat
      * @param {?boolean} everyone If true and the message is sent by the current user or the user is an admin, will delete it for everyone in the chat.
-     * @param {?boolean} [clearMedia &#x3D; true] If true, any associated media will also be deleted from a device.
+     * @param {?boolean} [clearMedia = true] If true, any associated media will also be deleted from a device.
      */
-    async delete(everyone, clearMedia &#x3D; true) {
+    async delete(everyone, clearMedia = true) {
         await this.client.pupPage.evaluate(
-            async (msgId, everyone, clearMedia) &#x3D;&gt; {
-                const msg &#x3D;
-                    window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+            async (msgId, everyone, clearMedia) => {
+                const msg =
+                    window.require('WAWebCollections').Msg.get(msgId) ||
                     (
                         await window
-                            .require(&#x27;WAWebCollections&#x27;)
+                            .require('WAWebCollections')
                             .Msg.getMessagesById([msgId])
                     )?.messages?.[0];
-                const chat &#x3D;
+                const chat =
                     window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .Chat.get(msg.id.remote) ||
                     (await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .Chat.find(msg.id.remote));
 
-                const canRevoke &#x3D;
+                const canRevoke =
                     window
-                        .require(&#x27;WAWebMsgActionCapability&#x27;)
+                        .require('WAWebMsgActionCapability')
                         .canSenderRevokeMsg(msg) ||
                     window
-                        .require(&#x27;WAWebMsgActionCapability&#x27;)
+                        .require('WAWebMsgActionCapability')
                         .canAdminRevokeMsg(msg);
 
-                const { Cmd } &#x3D; window.require(&#x27;WAWebCmd&#x27;);
+                const { Cmd } = window.require('WAWebCmd');
 
-                if (everyone &amp;amp;&amp;amp; canRevoke) {
+                if (everyone &amp;&amp; canRevoke) {
                     return window.WWebJS.compareWwebVersions(
                         window.Debug.VERSION,
-                        &#x27;&gt;&#x3D;&#x27;,
-                        &#x27;2.3000.0&#x27;,
+                        '>=',
+                        '2.3000.0',
                     )
                         ? Cmd.sendRevokeMsgs(
                               chat,
-                              { list: [msg], type: &#x27;message&#x27; },
+                              { list: [msg], type: 'message' },
                               { clearMedia: clearMedia },
                           )
                         : Cmd.sendRevokeMsgs(chat, [msg], {
                               clearMedia: true,
-                              type: msg.id.fromMe ? &#x27;Sender&#x27; : &#x27;Admin&#x27;,
+                              type: msg.id.fromMe ? 'Sender' : 'Admin',
                           });
                 }
 
                 return window.WWebJS.compareWwebVersions(
                     window.Debug.VERSION,
-                    &#x27;&gt;&#x3D;&#x27;,
-                    &#x27;2.3000.0&#x27;,
+                    '>=',
+                    '2.3000.0',
                 )
                     ? Cmd.sendDeleteMsgs(
                           chat,
-                          { list: [msg], type: &#x27;message&#x27; },
+                          { list: [msg], type: 'message' },
                           clearMedia,
                       )
                     : Cmd.sendDeleteMsgs(chat, [msg], clearMedia);
@@ -704,20 +699,20 @@ class Message extends Base {
      * Stars this message
      */
     async star() {
-        await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
-            const msg &#x3D;
-                window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+        await this.client.pupPage.evaluate(async (msgId) => {
+            const msg =
+                window.require('WAWebCollections').Msg.get(msgId) ||
                 (
                     await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .Msg.getMessagesById([msgId])
                 )?.messages?.[0];
-            if (window.require(&#x27;WAWebMsgActionCapability&#x27;).canStarMsg(msg)) {
-                let chat &#x3D; await window
-                    .require(&#x27;WAWebCollections&#x27;)
+            if (window.require('WAWebMsgActionCapability').canStarMsg(msg)) {
+                let chat = await window
+                    .require('WAWebCollections')
                     .Chat.find(msg.id.remote);
                 return window
-                    .require(&#x27;WAWebCmd&#x27;)
+                    .require('WAWebCmd')
                     .Cmd.sendStarMsgs(chat, [msg], false);
             }
         }, this.id._serialized);
@@ -727,20 +722,20 @@ class Message extends Base {
      * Unstars this message
      */
     async unstar() {
-        await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
-            const msg &#x3D;
-                window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+        await this.client.pupPage.evaluate(async (msgId) => {
+            const msg =
+                window.require('WAWebCollections').Msg.get(msgId) ||
                 (
                     await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .Msg.getMessagesById([msgId])
                 )?.messages?.[0];
-            if (window.require(&#x27;WAWebMsgActionCapability&#x27;).canStarMsg(msg)) {
-                let chat &#x3D; await window
-                    .require(&#x27;WAWebCollections&#x27;)
+            if (window.require('WAWebMsgActionCapability').canStarMsg(msg)) {
+                let chat = await window
+                    .require('WAWebCollections')
                     .Chat.find(msg.id.remote);
                 return window
-                    .require(&#x27;WAWebCmd&#x27;)
+                    .require('WAWebCmd')
                     .Cmd.sendUnstarMsgs(chat, [msg], false);
             }
         }, this.id._serialized);
@@ -749,11 +744,11 @@ class Message extends Base {
     /**
      * Pins the message (group admins can pin messages of all group members)
      * @param {number} duration The duration in seconds the message will be pinned in a chat
-     * @returns {Promise&amp;lt;boolean&gt;} Returns true if the operation completed successfully, false otherwise
+     * @returns {Promise&lt;boolean>} Returns true if the operation completed successfully, false otherwise
      */
     async pin(duration) {
         return await this.client.pupPage.evaluate(
-            async (msgId, duration) &#x3D;&gt; {
+            async (msgId, duration) => {
                 return await window.WWebJS.pinUnpinMsgAction(
                     msgId,
                     1,
@@ -767,10 +762,10 @@ class Message extends Base {
 
     /**
      * Unpins the message (group admins can unpin messages of all group members)
-     * @returns {Promise&amp;lt;boolean&gt;} Returns true if the operation completed successfully, false otherwise
+     * @returns {Promise&lt;boolean>} Returns true if the operation completed successfully, false otherwise
      */
     async unpin() {
-        return await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
+        return await this.client.pupPage.evaluate(async (msgId) => {
             return await window.WWebJS.pinUnpinMsgAction(msgId, 2, 0);
         }, this.id._serialized);
     }
@@ -778,40 +773,40 @@ class Message extends Base {
     /**
      * Message Info
      * @typedef {Object} MessageInfo
-     * @property {Array&amp;lt;{id: ContactId, t: number}&gt;} delivery Contacts to which the message has been delivered to
+     * @property {Array&lt;{id: ContactId, t: number}>} delivery Contacts to which the message has been delivered to
      * @property {number} deliveryRemaining Amount of people to whom the message has not been delivered to
-     * @property {Array&amp;lt;{id: ContactId, t: number}&gt;} played Contacts who have listened to the voice message
+     * @property {Array&lt;{id: ContactId, t: number}>} played Contacts who have listened to the voice message
      * @property {number} playedRemaining Amount of people who have not listened to the message
-     * @property {Array&amp;lt;{id: ContactId, t: number}&gt;} read Contacts who have read the message
+     * @property {Array&lt;{id: ContactId, t: number}>} read Contacts who have read the message
      * @property {number} readRemaining Amount of people who have not read the message
      */
 
     /**
      * Get information about message delivery status.
      * May return null if the message does not exist or is not sent by you.
-     * @returns {Promise&amp;lt;?MessageInfo&gt;}
+     * @returns {Promise&lt;?MessageInfo>}
      */
     async getInfo() {
-        const info &#x3D; await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
-            const msg &#x3D;
-                window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+        const info = await this.client.pupPage.evaluate(async (msgId) => {
+            const msg =
+                window.require('WAWebCollections').Msg.get(msgId) ||
                 (
                     await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .Msg.getMessagesById([msgId])
                 )?.messages?.[0];
             if (!msg || !msg.id.fromMe) return null;
 
-            return new Promise((resolve) &#x3D;&gt; {
+            return new Promise((resolve) => {
                 setTimeout(
-                    async () &#x3D;&gt; {
+                    async () => {
                         resolve(
                             await window
-                                .require(&#x27;WAWebApiMessageInfoStore&#x27;)
+                                .require('WAWebApiMessageInfoStore')
                                 .queryMsgInfo(msg.id),
                         );
                     },
-                    (Date.now() - msg.t * 1000 &amp;lt; 1250 &amp;amp;&amp;amp;
+                    (Date.now() - msg.t * 1000 &lt; 1250 &amp;&amp;
                         Math.floor(Math.random() * (1200 - 1100 + 1)) + 1100) ||
                         0,
                 );
@@ -823,12 +818,12 @@ class Message extends Base {
 
     /**
      * Gets the order associated with a given message
-     * @return {Promise&amp;lt;Order&gt;}
+     * @return {Promise&lt;Order>}
      */
     async getOrder() {
-        if (this.type &#x3D;&#x3D;&#x3D; MessageTypes.ORDER) {
-            const result &#x3D; await this.client.pupPage.evaluate(
-                (orderId, token, chatId) &#x3D;&gt; {
+        if (this.type === MessageTypes.ORDER) {
+            const result = await this.client.pupPage.evaluate(
+                (orderId, token, chatId) => {
                     return window.WWebJS.getOrderDetail(orderId, token, chatId);
                 },
                 this.orderId,
@@ -843,16 +838,16 @@ class Message extends Base {
 
     /**
      * Gets the payment details associated with a given message
-     * @return {Promise&amp;lt;Payment&gt;}
+     * @return {Promise&lt;Payment>}
      */
     async getPayment() {
-        if (this.type &#x3D;&#x3D;&#x3D; MessageTypes.PAYMENT) {
-            const msg &#x3D; await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
-                const msg &#x3D;
-                    window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+        if (this.type === MessageTypes.PAYMENT) {
+            const msg = await this.client.pupPage.evaluate(async (msgId) => {
+                const msg =
+                    window.require('WAWebCollections').Msg.get(msgId) ||
                     (
                         await window
-                            .require(&#x27;WAWebCollections&#x27;)
+                            .require('WAWebCollections')
                             .Msg.getMessagesById([msgId])
                     )?.messages?.[0];
                 if (!msg) return null;
@@ -869,21 +864,21 @@ class Message extends Base {
      * @property {string} id Original emoji
      * @property {string} aggregateEmoji aggregate emoji
      * @property {boolean} hasReactionByMe Flag who sent the reaction
-     * @property {Array&amp;lt;Reaction&gt;} senders Reaction senders, to this message
+     * @property {Array&lt;Reaction>} senders Reaction senders, to this message
      */
 
     /**
      * Gets the reactions associated with the given message
-     * @return {Promise&amp;lt;ReactionList[]&gt;}
+     * @return {Promise&lt;ReactionList[]>}
      */
     async getReactions() {
         if (!this.hasReaction) {
             return undefined;
         }
 
-        const reactions &#x3D; await this.client.pupPage.evaluate(async (msgId) &#x3D;&gt; {
-            const msgReactions &#x3D; await window
-                .require(&#x27;WAWebCollections&#x27;)
+        const reactions = await this.client.pupPage.evaluate(async (msgId) => {
+            const msgReactions = await window
+                .require('WAWebCollections')
                 .Reactions.find(msgId);
             if (!msgReactions || !msgReactions.reactions.length) return null;
             return msgReactions.reactions.serialize();
@@ -893,9 +888,9 @@ class Message extends Base {
             return undefined;
         }
 
-        return reactions.map((reaction) &#x3D;&gt; {
-            reaction.senders &#x3D; reaction.senders.map((sender) &#x3D;&gt; {
-                sender.timestamp &#x3D; Math.round(sender.timestamp / 1000);
+        return reactions.map((reaction) => {
+            reaction.senders = reaction.senders.map((sender) => {
+                sender.timestamp = Math.round(sender.timestamp / 1000);
                 return new Reaction(this.client, sender);
             });
             return reaction;
@@ -906,32 +901,32 @@ class Message extends Base {
      * Edits the current message.
      * @param {string} content
      * @param {MessageEditOptions} [options] - Options used when editing the message
-     * @returns {Promise&amp;lt;?Message&gt;}
+     * @returns {Promise&lt;?Message>}
      */
-    async edit(content, options &#x3D; {}) {
+    async edit(content, options = {}) {
         if (options.mentions) {
-            !Array.isArray(options.mentions) &amp;amp;&amp;amp;
-                (options.mentions &#x3D; [options.mentions]);
+            !Array.isArray(options.mentions) &amp;&amp;
+                (options.mentions = [options.mentions]);
             if (
                 options.mentions.some(
-                    (possiblyContact) &#x3D;&gt; possiblyContact instanceof Contact,
+                    (possiblyContact) => possiblyContact instanceof Contact,
                 )
             ) {
                 console.warn(
-                    &#x27;Mentions with an array of Contact are now deprecated. See more at https://github.com/wwebjs/whatsapp-web.js/pull/2166.&#x27;,
+                    'Mentions with an array of Contact are now deprecated. See more at https://github.com/wwebjs/whatsapp-web.js/pull/2166.',
                 );
-                options.mentions &#x3D; options.mentions.map(
-                    (a) &#x3D;&gt; a.id._serialized,
+                options.mentions = options.mentions.map(
+                    (a) => a.id._serialized,
                 );
             }
         }
 
-        options.groupMentions &amp;amp;&amp;amp;
-            !Array.isArray(options.groupMentions) &amp;amp;&amp;amp;
-            (options.groupMentions &#x3D; [options.groupMentions]);
+        options.groupMentions &amp;&amp;
+            !Array.isArray(options.groupMentions) &amp;&amp;
+            (options.groupMentions = [options.groupMentions]);
 
-        let internalOptions &#x3D; {
-            linkPreview: options.linkPreview &#x3D;&#x3D;&#x3D; false ? undefined : true,
+        let internalOptions = {
+            linkPreview: options.linkPreview === false ? undefined : true,
             mentionedJidList: options.mentions || [],
             groupMentions: options.groupMentions,
             extraOptions: options.extra,
@@ -940,26 +935,26 @@ class Message extends Base {
         if (!this.fromMe) {
             return null;
         }
-        const messageEdit &#x3D; await this.client.pupPage.evaluate(
-            async (msgId, message, options) &#x3D;&gt; {
-                const msg &#x3D;
-                    window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+        const messageEdit = await this.client.pupPage.evaluate(
+            async (msgId, message, options) => {
+                const msg =
+                    window.require('WAWebCollections').Msg.get(msgId) ||
                     (
                         await window
-                            .require(&#x27;WAWebCollections&#x27;)
+                            .require('WAWebCollections')
                             .Msg.getMessagesById([msgId])
                     )?.messages?.[0];
                 if (!msg) return null;
 
-                let canEdit &#x3D;
+                let canEdit =
                     window
-                        .require(&#x27;WAWebMsgActionCapability&#x27;)
+                        .require('WAWebMsgActionCapability')
                         .canEditText(msg) ||
                     window
-                        .require(&#x27;WAWebMsgActionCapability&#x27;)
+                        .require('WAWebMsgActionCapability')
                         .canEditCaption(msg);
                 if (canEdit) {
-                    const msgEdit &#x3D; await window.WWebJS.editMessage(
+                    const msgEdit = await window.WWebJS.editMessage(
                         msg,
                         message,
                         options,
@@ -982,27 +977,27 @@ class Message extends Base {
      * Edits the current ScheduledEvent message.
      * Once the scheduled event is canceled, it can not be edited.
      * @param {ScheduledEvent} editedEventObject
-     * @returns {Promise&amp;lt;?Message&gt;}
+     * @returns {Promise&lt;?Message>}
      */
     async editScheduledEvent(editedEventObject) {
         if (!this.fromMe) {
             return null;
         }
 
-        const edittedEventMsg &#x3D; await this.client.pupPage.evaluate(
-            async (msgId, editedEventObject) &#x3D;&gt; {
-                const msg &#x3D;
-                    window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+        const edittedEventMsg = await this.client.pupPage.evaluate(
+            async (msgId, editedEventObject) => {
+                const msg =
+                    window.require('WAWebCollections').Msg.get(msgId) ||
                     (
                         await window
-                            .require(&#x27;WAWebCollections&#x27;)
+                            .require('WAWebCollections')
                             .Msg.getMessagesById([msgId])
                     )?.messages?.[0];
                 if (!msg) return null;
 
-                const { name, startTimeTs, eventSendOptions } &#x3D;
+                const { name, startTimeTs, eventSendOptions } =
                     editedEventObject;
-                const eventOptions &#x3D; {
+                const eventOptions = {
                     name: name,
                     description: eventSendOptions.description,
                     startTime: startTimeTs,
@@ -1013,10 +1008,10 @@ class Message extends Base {
                 };
 
                 await window
-                    .require(&#x27;WAWebSendEventEditMsgAction&#x27;)
+                    .require('WAWebSendEventEditMsgAction')
                     .sendEventEditMessage(eventOptions, msg);
-                const editedMsg &#x3D; window
-                    .require(&#x27;WAWebCollections&#x27;)
+                const editedMsg = window
+                    .require('WAWebCollections')
                     .Msg.get(msg.id._serialized);
                 return editedMsg?.serialize();
             },
@@ -1024,12 +1019,12 @@ class Message extends Base {
             editedEventObject,
         );
 
-        return edittedEventMsg &amp;amp;&amp;amp; new Message(this.client, edittedEventMsg);
+        return edittedEventMsg &amp;&amp; new Message(this.client, edittedEventMsg);
     }
 
     /**
      * Returns the PollVote this poll message
-     * @returns {Promise&amp;lt;PollVote[]&gt;}
+     * @returns {Promise&lt;PollVote[]>}
      */
     async getPollVotes() {
         return await this.client.getPollVotes(this.id._serialized);
@@ -1037,35 +1032,35 @@ class Message extends Base {
 
     /**
      * Send votes to the poll message
-     * @param {Array&amp;lt;string&gt;} selectedOptions Array of options selected.
+     * @param {Array&lt;string>} selectedOptions Array of options selected.
      * @returns {Promise}
      */
     async vote(selectedOptions) {
-        if (this.type !&#x3D; MessageTypes.POLL_CREATION)
-            throw &#x27;Invalid usage! Can only be used with a pollCreation message&#x27;;
+        if (this.type != MessageTypes.POLL_CREATION)
+            throw 'Invalid usage! Can only be used with a pollCreation message';
 
         await this.client.pupPage.evaluate(
-            async (messageId, votes) &#x3D;&gt; {
+            async (messageId, votes) => {
                 if (!messageId) return null;
-                if (!Array.isArray(votes)) votes &#x3D; [votes];
-                let localIdSet &#x3D; new Set();
-                const msg &#x3D;
-                    window.require(&#x27;WAWebCollections&#x27;).Msg.get(messageId) ||
+                if (!Array.isArray(votes)) votes = [votes];
+                let localIdSet = new Set();
+                const msg =
+                    window.require('WAWebCollections').Msg.get(messageId) ||
                     (
                         await window
-                            .require(&#x27;WAWebCollections&#x27;)
+                            .require('WAWebCollections')
                             .Msg.getMessagesById([messageId])
                     )?.messages?.[0];
                 if (!msg) return null;
 
-                msg.pollOptions.forEach((a) &#x3D;&gt; {
+                msg.pollOptions.forEach((a) => {
                     for (const option of votes) {
-                        if (a.name &#x3D;&#x3D;&#x3D; option) localIdSet.add(a.localId);
+                        if (a.name === option) localIdSet.add(a.localId);
                     }
                 });
 
                 await window
-                    .require(&#x27;WAWebPollsSendVoteMsgAction&#x27;)
+                    .require('WAWebPollsSendVoteMsgAction')
                     .sendVote(msg, localIdSet);
             },
             this.id._serialized,
@@ -1074,27 +1069,27 @@ class Message extends Base {
     }
 }
 
-module.exports &#x3D; Message;
+module.exports = Message;
 </code></pre>
-          </article>
-        </div>
-      </div>
-      <nav id="jsdoc-toc-nav" role="navigation"></nav>
-    </div>
-  </div>
-  <footer id="jsdoc-footer" class="jsdoc-footer">
-    <div id="jsdoc-footer-container">
-      <p>
-        Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc</a> 3.6.11 on November 12, 2026.
-      </p>
-    </div>
-  </footer>
-  <script src="scripts/jquery.min.js"></script>
-  <script src="scripts/tree.jquery.js"></script>
-  <script src="scripts/prettify.js"></script>
-  <script src="scripts/jsdoc-toc.js"></script>
-  <script src="scripts/linenumber.js"></script>
-  <script src="scripts/scrollanchor.js"></script>
-</body>
+        </article>
+    </section>
 
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Base.html">Base</a></li><li><a href="BaseAuthStrategy.html">BaseAuthStrategy</a></li><li><a href="Broadcast.html">Broadcast</a></li><li><a href="BusinessContact.html">BusinessContact</a></li><li><a href="Buttons.html">Buttons</a></li><li><a href="Call.html">Call</a></li><li><a href="Channel.html">Channel</a></li><li><a href="Chat.html">Chat</a></li><li><a href="Client.html">Client</a></li><li><a href="ClientInfo.html">ClientInfo</a></li><li><a href="Contact.html">Contact</a></li><li><a href="GroupChat.html">GroupChat</a></li><li><a href="GroupNotification.html">GroupNotification</a></li><li><a href="InterfaceController.html">InterfaceController</a></li><li><a href="Label.html">Label</a></li><li><a href="List.html">List</a></li><li><a href="LocalAuth.html">LocalAuth</a></li><li><a href="LocalWebCache.html">LocalWebCache</a></li><li><a href="Location.html">Location</a></li><li><a href="Message.html">Message</a></li><li><a href="MessageMedia.html">MessageMedia</a></li><li><a href="NoAuth.html">NoAuth</a></li><li><a href="Order.html">Order</a></li><li><a href="Payment.html">Payment</a></li><li><a href="Poll.html">Poll</a></li><li><a href="PollVote.html">PollVote</a></li><li><a href="PrivateChat.html">PrivateChat</a></li><li><a href="PrivateContact.html">PrivateContact</a></li><li><a href="Product.html">Product</a></li><li><a href="Reaction.html">Reaction</a></li><li><a href="RemoteAuth.html">RemoteAuth</a></li><li><a href="RemoteWebCache.html">RemoteWebCache</a></li><li><a href="ScheduledEvent.html">ScheduledEvent</a></li><li><a href="Util.html">Util</a></li><li><a href="WebCache.html">WebCache</a></li></ul><h3>Events</h3><ul><li><a href="Client.html#event:auth_failure">auth_failure</a></li><li><a href="Client.html#event:authenticated">authenticated</a></li><li><a href="Client.html#event:change_battery">change_battery</a></li><li><a href="Client.html#event:change_state">change_state</a></li><li><a href="Client.html#event:chat_archived">chat_archived</a></li><li><a href="Client.html#event:chat_removed">chat_removed</a></li><li><a href="Client.html#event:contact_changed">contact_changed</a></li><li><a href="Client.html#event:disconnected">disconnected</a></li><li><a href="Client.html#event:group_admin_changed">group_admin_changed</a></li><li><a href="Client.html#event:group_join">group_join</a></li><li><a href="Client.html#event:group_leave">group_leave</a></li><li><a href="Client.html#event:group_membership_request">group_membership_request</a></li><li><a href="Client.html#event:group_update">group_update</a></li><li><a href="Client.html#event:incoming_call">incoming_call</a></li><li><a href="Client.html#event:media_uploaded">media_uploaded</a></li><li><a href="Client.html#event:message">message</a></li><li><a href="Client.html#event:message_ack">message_ack</a></li><li><a href="Client.html#event:message_ciphertext">message_ciphertext</a></li><li><a href="Client.html#event:message_ciphertext_failed">message_ciphertext_failed</a></li><li><a href="Client.html#event:message_create">message_create</a></li><li><a href="Client.html#event:message_edit">message_edit</a></li><li><a href="Client.html#event:message_reaction">message_reaction</a></li><li><a href="Client.html#event:message_revoke_everyone">message_revoke_everyone</a></li><li><a href="Client.html#event:message_revoke_me">message_revoke_me</a></li><li><a href="Client.html#event:qr">qr</a></li><li><a href="Client.html#event:ready">ready</a></li><li><a href="Client.html#event:vote_update">vote_update</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ChatTypes">ChatTypes</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#GroupNotificationTypes">GroupNotificationTypes</a></li><li><a href="global.html#MessageAck">MessageAck</a></li><li><a href="global.html#MessageTypes">MessageTypes</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#WAState">WAState</a></li><li><a href="global.html#exposeFunctionIfAbsent">exposeFunctionIfAbsent</a></li><li><a href="global.html#loadPuppeteer">loadPuppeteer</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
 </html>
