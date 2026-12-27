@@ -1,58 +1,53 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta name="generator" content="JSDoc 3.6.11">
-  <meta charset="utf-8">
-  <title>whatsapp-web.js 1.34.8 &raquo; Source: util/Constants.js</title>
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Karla:400,400i,700,700i" type="text/css">
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Noto+Serif:400,400i,700,700i" type="text/css">
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Inconsolata:500" type="text/css">
-  <link href="css/baseline.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <title>JSDoc: Source: util/Constants.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
 </head>
 
-<body onload="prettyPrint()">
-  <nav id="jsdoc-navbar" role="navigation" class="jsdoc-navbar">
-    <div id="jsdoc-navbar-container">
-      <div id="jsdoc-navbar-content">
-        <a href="index.html" class="jsdoc-navbar-package-name">whatsapp-web.<wbr>js 1.<wbr>34.<wbr>8</a>
-      </div>
-    </div>
-  </nav>
-  <div id="jsdoc-body-container">
-    <div id="jsdoc-content">
-      <div id="jsdoc-content-container">
-        <div id="jsdoc-banner" role="banner">
-        </div>
-        <div id="jsdoc-main" role="main">
-          <header class="page-header">
-            <h1>Source: util/Constants.js</h1>
-          </header>
-          <article>
-            <pre class="prettyprint linenums"><code>&#x27;use strict&#x27;;
+<body>
 
-exports.WhatsWebURL &#x3D; &#x27;https://web.whatsapp.com/&#x27;;
+<div id="main">
 
-exports.DefaultOptions &#x3D; {
+    <h1 class="page-title">Source: util/Constants.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>'use strict';
+
+exports.WhatsWebURL = 'https://web.whatsapp.com/';
+
+exports.DefaultOptions = {
     puppeteer: {
         headless: true,
         defaultViewport: null,
     },
-    webVersion: &#x27;2.3000.1017054665&#x27;,
+    webVersion: '2.3000.1017054665',
     webVersionCache: {
-        type: &#x27;local&#x27;,
+        type: 'local',
     },
     authTimeoutMs: 0,
     qrMaxRetries: 0,
     takeoverOnConflict: false,
     takeoverTimeoutMs: 0,
     userAgent:
-        &#x27;Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.4951.67 Safari/537.36&#x27;,
-    ffmpegPath: &#x27;ffmpeg&#x27;,
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.4951.67 Safari/537.36',
+    ffmpegPath: 'ffmpeg',
     bypassCSP: false,
     proxyAuthentication: undefined,
     pairWithPhoneNumber: {
-        phoneNumber: &#x27;&#x27;,
+        phoneNumber: '',
         showNotification: true,
         intervalMs: 180000,
     },
@@ -63,7 +58,7 @@ exports.DefaultOptions &#x3D; {
  * @readonly
  * @enum {number}
  */
-exports.Status &#x3D; {
+exports.Status = {
     INITIALIZING: 0,
     AUTHENTICATING: 1,
     READY: 3,
@@ -74,38 +69,38 @@ exports.Status &#x3D; {
  * @readonly
  * @enum {string}
  */
-exports.Events &#x3D; {
-    AUTHENTICATED: &#x27;authenticated&#x27;,
-    AUTHENTICATION_FAILURE: &#x27;auth_failure&#x27;,
-    READY: &#x27;ready&#x27;,
-    CHAT_REMOVED: &#x27;chat_removed&#x27;,
-    CHAT_ARCHIVED: &#x27;chat_archived&#x27;,
-    MESSAGE_RECEIVED: &#x27;message&#x27;,
-    MESSAGE_CIPHERTEXT: &#x27;message_ciphertext&#x27;,
-    MESSAGE_CIPHERTEXT_FAILED: &#x27;message_ciphertext_failed&#x27;,
-    MESSAGE_CREATE: &#x27;message_create&#x27;,
-    MESSAGE_REVOKED_EVERYONE: &#x27;message_revoke_everyone&#x27;,
-    MESSAGE_REVOKED_ME: &#x27;message_revoke_me&#x27;,
-    MESSAGE_ACK: &#x27;message_ack&#x27;,
-    MESSAGE_EDIT: &#x27;message_edit&#x27;,
-    UNREAD_COUNT: &#x27;unread_count&#x27;,
-    MESSAGE_REACTION: &#x27;message_reaction&#x27;,
-    MEDIA_UPLOADED: &#x27;media_uploaded&#x27;,
-    CONTACT_CHANGED: &#x27;contact_changed&#x27;,
-    GROUP_JOIN: &#x27;group_join&#x27;,
-    GROUP_LEAVE: &#x27;group_leave&#x27;,
-    GROUP_ADMIN_CHANGED: &#x27;group_admin_changed&#x27;,
-    GROUP_MEMBERSHIP_REQUEST: &#x27;group_membership_request&#x27;,
-    GROUP_UPDATE: &#x27;group_update&#x27;,
-    QR_RECEIVED: &#x27;qr&#x27;,
-    CODE_RECEIVED: &#x27;code&#x27;,
-    LOADING_SCREEN: &#x27;loading_screen&#x27;,
-    DISCONNECTED: &#x27;disconnected&#x27;,
-    STATE_CHANGED: &#x27;change_state&#x27;,
-    BATTERY_CHANGED: &#x27;change_battery&#x27;,
-    INCOMING_CALL: &#x27;call&#x27;,
-    REMOTE_SESSION_SAVED: &#x27;remote_session_saved&#x27;,
-    VOTE_UPDATE: &#x27;vote_update&#x27;,
+exports.Events = {
+    AUTHENTICATED: 'authenticated',
+    AUTHENTICATION_FAILURE: 'auth_failure',
+    READY: 'ready',
+    CHAT_REMOVED: 'chat_removed',
+    CHAT_ARCHIVED: 'chat_archived',
+    MESSAGE_RECEIVED: 'message',
+    MESSAGE_CIPHERTEXT: 'message_ciphertext',
+    MESSAGE_CIPHERTEXT_FAILED: 'message_ciphertext_failed',
+    MESSAGE_CREATE: 'message_create',
+    MESSAGE_REVOKED_EVERYONE: 'message_revoke_everyone',
+    MESSAGE_REVOKED_ME: 'message_revoke_me',
+    MESSAGE_ACK: 'message_ack',
+    MESSAGE_EDIT: 'message_edit',
+    UNREAD_COUNT: 'unread_count',
+    MESSAGE_REACTION: 'message_reaction',
+    MEDIA_UPLOADED: 'media_uploaded',
+    CONTACT_CHANGED: 'contact_changed',
+    GROUP_JOIN: 'group_join',
+    GROUP_LEAVE: 'group_leave',
+    GROUP_ADMIN_CHANGED: 'group_admin_changed',
+    GROUP_MEMBERSHIP_REQUEST: 'group_membership_request',
+    GROUP_UPDATE: 'group_update',
+    QR_RECEIVED: 'qr',
+    CODE_RECEIVED: 'code',
+    LOADING_SCREEN: 'loading_screen',
+    DISCONNECTED: 'disconnected',
+    STATE_CHANGED: 'change_state',
+    BATTERY_CHANGED: 'change_battery',
+    INCOMING_CALL: 'call',
+    REMOTE_SESSION_SAVED: 'remote_session_saved',
+    VOTE_UPDATE: 'vote_update',
 };
 
 /**
@@ -113,45 +108,45 @@ exports.Events &#x3D; {
  * @readonly
  * @enum {string}
  */
-exports.MessageTypes &#x3D; {
-    TEXT: &#x27;chat&#x27;,
-    AUDIO: &#x27;audio&#x27;,
-    VOICE: &#x27;ptt&#x27;,
-    IMAGE: &#x27;image&#x27;,
-    ALBUM: &#x27;album&#x27;,
-    VIDEO: &#x27;video&#x27;,
-    DOCUMENT: &#x27;document&#x27;,
-    STICKER: &#x27;sticker&#x27;,
-    LOCATION: &#x27;location&#x27;,
-    CONTACT_CARD: &#x27;vcard&#x27;,
-    CONTACT_CARD_MULTI: &#x27;multi_vcard&#x27;,
-    ORDER: &#x27;order&#x27;,
-    REVOKED: &#x27;revoked&#x27;,
-    PRODUCT: &#x27;product&#x27;,
-    UNKNOWN: &#x27;unknown&#x27;,
-    GROUP_INVITE: &#x27;groups_v4_invite&#x27;,
-    LIST: &#x27;list&#x27;,
-    LIST_RESPONSE: &#x27;list_response&#x27;,
-    BUTTONS_RESPONSE: &#x27;buttons_response&#x27;,
-    PAYMENT: &#x27;payment&#x27;,
-    BROADCAST_NOTIFICATION: &#x27;broadcast_notification&#x27;,
-    CALL_LOG: &#x27;call_log&#x27;,
-    CIPHERTEXT: &#x27;ciphertext&#x27;,
-    DEBUG: &#x27;debug&#x27;,
-    E2E_NOTIFICATION: &#x27;e2e_notification&#x27;,
-    GP2: &#x27;gp2&#x27;,
-    GROUP_NOTIFICATION: &#x27;group_notification&#x27;,
-    HSM: &#x27;hsm&#x27;,
-    INTERACTIVE: &#x27;interactive&#x27;,
-    NATIVE_FLOW: &#x27;native_flow&#x27;,
-    NOTIFICATION: &#x27;notification&#x27;,
-    NOTIFICATION_TEMPLATE: &#x27;notification_template&#x27;,
-    OVERSIZED: &#x27;oversized&#x27;,
-    PROTOCOL: &#x27;protocol&#x27;,
-    REACTION: &#x27;reaction&#x27;,
-    TEMPLATE_BUTTON_REPLY: &#x27;template_button_reply&#x27;,
-    POLL_CREATION: &#x27;poll_creation&#x27;,
-    SCHEDULED_EVENT_CREATION: &#x27;scheduled_event_creation&#x27;,
+exports.MessageTypes = {
+    TEXT: 'chat',
+    AUDIO: 'audio',
+    VOICE: 'ptt',
+    IMAGE: 'image',
+    ALBUM: 'album',
+    VIDEO: 'video',
+    DOCUMENT: 'document',
+    STICKER: 'sticker',
+    LOCATION: 'location',
+    CONTACT_CARD: 'vcard',
+    CONTACT_CARD_MULTI: 'multi_vcard',
+    ORDER: 'order',
+    REVOKED: 'revoked',
+    PRODUCT: 'product',
+    UNKNOWN: 'unknown',
+    GROUP_INVITE: 'groups_v4_invite',
+    LIST: 'list',
+    LIST_RESPONSE: 'list_response',
+    BUTTONS_RESPONSE: 'buttons_response',
+    PAYMENT: 'payment',
+    BROADCAST_NOTIFICATION: 'broadcast_notification',
+    CALL_LOG: 'call_log',
+    CIPHERTEXT: 'ciphertext',
+    DEBUG: 'debug',
+    E2E_NOTIFICATION: 'e2e_notification',
+    GP2: 'gp2',
+    GROUP_NOTIFICATION: 'group_notification',
+    HSM: 'hsm',
+    INTERACTIVE: 'interactive',
+    NATIVE_FLOW: 'native_flow',
+    NOTIFICATION: 'notification',
+    NOTIFICATION_TEMPLATE: 'notification_template',
+    OVERSIZED: 'oversized',
+    PROTOCOL: 'protocol',
+    REACTION: 'reaction',
+    TEMPLATE_BUTTON_REPLY: 'template_button_reply',
+    POLL_CREATION: 'poll_creation',
+    SCHEDULED_EVENT_CREATION: 'scheduled_event_creation',
 };
 
 /**
@@ -159,18 +154,18 @@ exports.MessageTypes &#x3D; {
  * @readonly
  * @enum {string}
  */
-exports.GroupNotificationTypes &#x3D; {
-    ADD: &#x27;add&#x27;,
-    INVITE: &#x27;invite&#x27;,
-    REMOVE: &#x27;remove&#x27;,
-    LEAVE: &#x27;leave&#x27;,
-    PROMOTE: &#x27;promote&#x27;,
-    DEMOTE: &#x27;demote&#x27;,
-    SUBJECT: &#x27;subject&#x27;,
-    DESCRIPTION: &#x27;description&#x27;,
-    PICTURE: &#x27;picture&#x27;,
-    ANNOUNCE: &#x27;announce&#x27;,
-    RESTRICT: &#x27;restrict&#x27;,
+exports.GroupNotificationTypes = {
+    ADD: 'add',
+    INVITE: 'invite',
+    REMOVE: 'remove',
+    LEAVE: 'leave',
+    PROMOTE: 'promote',
+    DEMOTE: 'demote',
+    SUBJECT: 'subject',
+    DESCRIPTION: 'description',
+    PICTURE: 'picture',
+    ANNOUNCE: 'announce',
+    RESTRICT: 'restrict',
 };
 
 /**
@@ -178,10 +173,10 @@ exports.GroupNotificationTypes &#x3D; {
  * @readonly
  * @enum {string}
  */
-exports.ChatTypes &#x3D; {
-    SOLO: &#x27;solo&#x27;,
-    GROUP: &#x27;group&#x27;,
-    UNKNOWN: &#x27;unknown&#x27;,
+exports.ChatTypes = {
+    SOLO: 'solo',
+    GROUP: 'group',
+    UNKNOWN: 'unknown',
 };
 
 /**
@@ -189,19 +184,19 @@ exports.ChatTypes &#x3D; {
  * @readonly
  * @enum {string}
  */
-exports.WAState &#x3D; {
-    CONFLICT: &#x27;CONFLICT&#x27;,
-    CONNECTED: &#x27;CONNECTED&#x27;,
-    DEPRECATED_VERSION: &#x27;DEPRECATED_VERSION&#x27;,
-    OPENING: &#x27;OPENING&#x27;,
-    PAIRING: &#x27;PAIRING&#x27;,
-    PROXYBLOCK: &#x27;PROXYBLOCK&#x27;,
-    SMB_TOS_BLOCK: &#x27;SMB_TOS_BLOCK&#x27;,
-    TIMEOUT: &#x27;TIMEOUT&#x27;,
-    TOS_BLOCK: &#x27;TOS_BLOCK&#x27;,
-    UNLAUNCHED: &#x27;UNLAUNCHED&#x27;,
-    UNPAIRED: &#x27;UNPAIRED&#x27;,
-    UNPAIRED_IDLE: &#x27;UNPAIRED_IDLE&#x27;,
+exports.WAState = {
+    CONFLICT: 'CONFLICT',
+    CONNECTED: 'CONNECTED',
+    DEPRECATED_VERSION: 'DEPRECATED_VERSION',
+    OPENING: 'OPENING',
+    PAIRING: 'PAIRING',
+    PROXYBLOCK: 'PROXYBLOCK',
+    SMB_TOS_BLOCK: 'SMB_TOS_BLOCK',
+    TIMEOUT: 'TIMEOUT',
+    TOS_BLOCK: 'TOS_BLOCK',
+    UNLAUNCHED: 'UNLAUNCHED',
+    UNPAIRED: 'UNPAIRED',
+    UNPAIRED_IDLE: 'UNPAIRED_IDLE',
 };
 
 /**
@@ -209,7 +204,7 @@ exports.WAState &#x3D; {
  * @readonly
  * @enum {number}
  */
-exports.MessageAck &#x3D; {
+exports.MessageAck = {
     ACK_ERROR: -1,
     ACK_PENDING: 0,
     ACK_SERVER: 1,
@@ -218,25 +213,25 @@ exports.MessageAck &#x3D; {
     ACK_PLAYED: 4,
 };
 </code></pre>
-          </article>
-        </div>
-      </div>
-      <nav id="jsdoc-toc-nav" role="navigation"></nav>
-    </div>
-  </div>
-  <footer id="jsdoc-footer" class="jsdoc-footer">
-    <div id="jsdoc-footer-container">
-      <p>
-        Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc</a> 3.6.11 on November 12, 2026.
-      </p>
-    </div>
-  </footer>
-  <script src="scripts/jquery.min.js"></script>
-  <script src="scripts/tree.jquery.js"></script>
-  <script src="scripts/prettify.js"></script>
-  <script src="scripts/jsdoc-toc.js"></script>
-  <script src="scripts/linenumber.js"></script>
-  <script src="scripts/scrollanchor.js"></script>
-</body>
+        </article>
+    </section>
 
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Base.html">Base</a></li><li><a href="BaseAuthStrategy.html">BaseAuthStrategy</a></li><li><a href="Broadcast.html">Broadcast</a></li><li><a href="BusinessContact.html">BusinessContact</a></li><li><a href="Buttons.html">Buttons</a></li><li><a href="Call.html">Call</a></li><li><a href="Channel.html">Channel</a></li><li><a href="Chat.html">Chat</a></li><li><a href="Client.html">Client</a></li><li><a href="ClientInfo.html">ClientInfo</a></li><li><a href="Contact.html">Contact</a></li><li><a href="GroupChat.html">GroupChat</a></li><li><a href="GroupNotification.html">GroupNotification</a></li><li><a href="InterfaceController.html">InterfaceController</a></li><li><a href="Label.html">Label</a></li><li><a href="List.html">List</a></li><li><a href="LocalAuth.html">LocalAuth</a></li><li><a href="LocalWebCache.html">LocalWebCache</a></li><li><a href="Location.html">Location</a></li><li><a href="Message.html">Message</a></li><li><a href="MessageMedia.html">MessageMedia</a></li><li><a href="NoAuth.html">NoAuth</a></li><li><a href="Order.html">Order</a></li><li><a href="Payment.html">Payment</a></li><li><a href="Poll.html">Poll</a></li><li><a href="PollVote.html">PollVote</a></li><li><a href="PrivateChat.html">PrivateChat</a></li><li><a href="PrivateContact.html">PrivateContact</a></li><li><a href="Product.html">Product</a></li><li><a href="Reaction.html">Reaction</a></li><li><a href="RemoteAuth.html">RemoteAuth</a></li><li><a href="RemoteWebCache.html">RemoteWebCache</a></li><li><a href="ScheduledEvent.html">ScheduledEvent</a></li><li><a href="Util.html">Util</a></li><li><a href="WebCache.html">WebCache</a></li></ul><h3>Events</h3><ul><li><a href="Client.html#event:auth_failure">auth_failure</a></li><li><a href="Client.html#event:authenticated">authenticated</a></li><li><a href="Client.html#event:change_battery">change_battery</a></li><li><a href="Client.html#event:change_state">change_state</a></li><li><a href="Client.html#event:chat_archived">chat_archived</a></li><li><a href="Client.html#event:chat_removed">chat_removed</a></li><li><a href="Client.html#event:contact_changed">contact_changed</a></li><li><a href="Client.html#event:disconnected">disconnected</a></li><li><a href="Client.html#event:group_admin_changed">group_admin_changed</a></li><li><a href="Client.html#event:group_join">group_join</a></li><li><a href="Client.html#event:group_leave">group_leave</a></li><li><a href="Client.html#event:group_membership_request">group_membership_request</a></li><li><a href="Client.html#event:group_update">group_update</a></li><li><a href="Client.html#event:incoming_call">incoming_call</a></li><li><a href="Client.html#event:media_uploaded">media_uploaded</a></li><li><a href="Client.html#event:message">message</a></li><li><a href="Client.html#event:message_ack">message_ack</a></li><li><a href="Client.html#event:message_ciphertext">message_ciphertext</a></li><li><a href="Client.html#event:message_ciphertext_failed">message_ciphertext_failed</a></li><li><a href="Client.html#event:message_create">message_create</a></li><li><a href="Client.html#event:message_edit">message_edit</a></li><li><a href="Client.html#event:message_reaction">message_reaction</a></li><li><a href="Client.html#event:message_revoke_everyone">message_revoke_everyone</a></li><li><a href="Client.html#event:message_revoke_me">message_revoke_me</a></li><li><a href="Client.html#event:qr">qr</a></li><li><a href="Client.html#event:ready">ready</a></li><li><a href="Client.html#event:vote_update">vote_update</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ChatTypes">ChatTypes</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#GroupNotificationTypes">GroupNotificationTypes</a></li><li><a href="global.html#MessageAck">MessageAck</a></li><li><a href="global.html#MessageTypes">MessageTypes</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#WAState">WAState</a></li><li><a href="global.html#exposeFunctionIfAbsent">exposeFunctionIfAbsent</a></li><li><a href="global.html#loadPuppeteer">loadPuppeteer</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
 </html>

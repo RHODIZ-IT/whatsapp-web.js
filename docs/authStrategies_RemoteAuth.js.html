@@ -1,57 +1,227 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta name="generator" content="JSDoc 3.6.11">
-  <meta charset="utf-8">
-  <title>whatsapp-web.js 1.34.8 &raquo; Source: authStrategies/RemoteAuth.js</title>
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Karla:400,400i,700,700i" type="text/css">
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Noto+Serif:400,400i,700,700i" type="text/css">
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Inconsolata:500" type="text/css">
-  <link href="css/baseline.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <title>JSDoc: Source: authStrategies/RemoteAuth.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
 </head>
 
-<body onload="prettyPrint()">
-  <nav id="jsdoc-navbar" role="navigation" class="jsdoc-navbar">
-    <div id="jsdoc-navbar-container">
-      <div id="jsdoc-navbar-content">
-        <a href="index.html" class="jsdoc-navbar-package-name">whatsapp-web.<wbr>js 1.<wbr>34.<wbr>8</a>
-      </div>
-    </div>
-  </nav>
-  <div id="jsdoc-body-container">
-    <div id="jsdoc-content">
-      <div id="jsdoc-content-container">
-        <div id="jsdoc-banner" role="banner">
-        </div>
-        <div id="jsdoc-main" role="main">
-          <header class="page-header">
-            <h1>Source: authStrategies/RemoteAuth.js</h1>
-          </header>
-          <article>
-            <pre class="prettyprint linenums"><code>&#x27;use strict&#x27;;
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: authStrategies/RemoteAuth.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>'use strict';
 
 /* Require Optional Dependencies */
 try {
-    var fs &#x3D; require(&#x27;fs-extra&#x27;);
-    var unzipper &#x3D; require(&#x27;unzipper&#x27;);
-    var archiver &#x3D; require(&#x27;archiver&#x27;);
+    var fs = require('fs-extra');
+    var unzipper = require('unzipper');
+    var yazl = require('yazl');
 } catch {
-    fs &#x3D; undefined;
-    unzipper &#x3D; undefined;
-    archiver &#x3D; undefined;
+    fs = undefined;
+    unzipper = undefined;
+    yazl = undefined;
 }
 
-const path &#x3D; require(&#x27;path&#x27;);
-const { Events } &#x3D; require(&#x27;./../util/Constants&#x27;);
-const BaseAuthStrategy &#x3D; require(&#x27;./BaseAuthStrategy&#x27;);
+const { AsyncLocalStorage } = require('async_hooks');
+const { randomUUID } = require('crypto');
+const os = require('os');
+const path = require('path');
+const { Transform } = require('stream');
+const { pipeline } = require('stream/promises');
+const { Events } = require('./../util/Constants');
+const BaseAuthStrategy = require('./BaseAuthStrategy');
+
+// Session archive limits (round 2, re-automator 09:37). A real WhatsApp
+// Chromium profile keeps IndexedDB/Local Storage in a few hundred files
+// and well under these caps; they exist so a hostile or corrupted store
+// archive cannot fill the disk (zip bomb), not to trim real sessions.
+// Ratio is only judged on files of 1 MiB or more, where a real database
+// file never deflates 100:1.
+const LIMITS = {
+    maxEntries: 10000,
+    maxFileBytes: 256 * 1024 * 1024,
+    maxTotalBytes: 512 * 1024 * 1024,
+    maxRatio: 100,
+};
+
+// Node timers overflow past 2^31-1 ms to 1 ms with a
+// TimeoutOverflowWarning: every interval or delay is clamped here, at
+// the use site too, so a mutated property cannot reintroduce it.
+const MAX_TIMER_MS = 2147483647;
+const timerMs = (value, min) =>
+    Math.min(Math.max(Number(value) || min, min), MAX_TIMER_MS);
+
+const CRC_TABLE = Array.from({ length: 256 }, (unused, n) => {
+    let c = n;
+    for (let k = 0; k &lt; 8; k++) c = c &amp; 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+});
+
+// AUT-2 (automator Paso 1, 2026-12-15): un restore por userDataDir,
+// entre instancias y entre procesos. El candado es un fichero creado
+// con link() desde un temporal privado ya escrito entero, asi que
+// nace atomico y con su dueno dentro (pid, host, token): quien llega
+// segundo recibe un error nombrado, nunca un ENOTEMPTY crudo al
+// renombrar dos staging al mismo .rhodiz-incoming, y el candado de
+// un proceso muerto en esta maquina se retira y la recuperacion
+// sigue. El contexto asincrono distingue la reentrada legitima
+// (extract llama a unCompress y a la recuperacion) de una llamada
+// concurrente de verdad, y recuerda el staging vivo para que la
+// poda de huerfanos nunca lo toque.
+const restoreContext = new AsyncLocalStorage();
+
+// No symlink in any existing component of the path, the path itself
+// included: a linked root or parent would silently move the session
+// outside dataPath.
+async function refuseSymlinks(target) {
+    const parts = path.resolve(target).split(path.sep);
+    let current = parts[0] + path.sep;
+    for (const part of parts.slice(1)) {
+        current = path.join(current, part);
+        const st = await fs.promises.lstat(current).catch(() => null);
+        if (!st) return;
+        if (st.isSymbolicLink()) {
+            throw new Error(`RemoteAuth: refusing symlink in ${current}`);
+        }
+    }
+}
+
+// Round 10: ONE admission predicate for the whole session zip,
+// shared by backup and restore. Entry count, names (absolute,
+// .. or backslash), types, duplicates, conflicts, real sizes,
+// method, encryption, every cap and real content under Default
+// are judged here and nowhere else. Restore tolerates omitted
+// hostile entries in a foreign archive; a backup of our own
+// must have none, or it would save a session restore restores
+// without pieces (a backslash filename, legal on Linux, used
+// to overwrite the good session with an unrestorable one).
+function admitSessionZip(directory) {
+    if (directory.files.length > LIMITS.maxEntries) {
+        throw new Error(
+            `RemoteAuth: zip exceeds limit of ${LIMITS.maxEntries} entries`,
+        );
+    }
+    const plan = [];
+    const omitted = [];
+    const seen = new Set();
+    const fileKeys = new Set();
+    let total = 0;
+    for (const entry of directory.files) {
+        const name = entry.path;
+        const mode = (entry.externalFileAttributes >>> 16) &amp; 0xffff;
+        const type = mode &amp; 0o170000;
+        if (
+            !name ||
+            name.startsWith('/') ||
+            name.includes('\\') ||
+            name.split('/').includes('..')
+        ) {
+            omitted.push(name);
+            continue;
+        }
+        const isDir = entry.type === 'Directory' || name.endsWith('/');
+        if (type &amp;&amp; type !== 0o100000 &amp;&amp; type !== 0o040000) {
+            omitted.push(name);
+            continue;
+        }
+        const parts = name.split('/').filter((part) => part &amp;&amp; part !== '.');
+        if (!parts.length) {
+            omitted.push(name);
+            continue;
+        }
+        const key = parts.join('/');
+        if (seen.has(key)) {
+            throw new Error(`RemoteAuth: duplicate zip entry ${key}`);
+        }
+        // Round 3: sizes are always real numbers before any cap is
+        // judged. A zip64 sentinel without its extra field leaves
+        // unzipper with undefined, which used to skip the file,
+        // total, ratio and streaming caps and write the bomb to
+        // staging first. Only stored/deflate, never encrypted:
+        // unzipper inflates every non-zero method, so method 12
+        // with deflate data used to pass as deflate.
+        const size = entry.uncompressedSize;
+        const compressed = entry.compressedSize;
+        if (
+            !Number.isSafeInteger(size) ||
+            size &lt; 0 ||
+            !Number.isSafeInteger(compressed) ||
+            compressed &lt; 0 ||
+            ![0, 8].includes(entry.compressionMethod) ||
+            entry.flags &amp; 1 ||
+            (isDir &amp;&amp; size !== 0)
+        ) {
+            throw new Error(`RemoteAuth: zip entry not admitted: ${key}`);
+        }
+        if (
+            parts.some((unused, i) =>
+                fileKeys.has(parts.slice(0, i + 1).join('/')),
+            ) ||
+            (!isDir &amp;&amp; [...seen].some((k) => k.startsWith(key + '/')))
+        ) {
+            throw new Error(`RemoteAuth: zip file/dir conflict: ${key}`);
+        }
+        seen.add(key);
+        if (!isDir) {
+            fileKeys.add(key);
+            total += size;
+            if (size > LIMITS.maxFileBytes) {
+                throw new Error(
+                    `RemoteAuth: zip file exceeds size limit: ${key}`,
+                );
+            }
+            if (total > LIMITS.maxTotalBytes) {
+                throw new Error('RemoteAuth: zip exceeds total size limit');
+            }
+            if (
+                size >= 1024 * 1024 &amp;&amp;
+                size > LIMITS.maxRatio * Math.max(compressed, 1)
+            ) {
+                throw new Error(
+                    `RemoteAuth: zip compression ratio limit: ${key}`,
+                );
+            }
+        }
+        plan.push({ entry, isDir, parts });
+    }
+    // An empty archive, one with only traversal or one without a
+    // real file under Default is not a session: it must never
+    // replace the session that was there with an empty directory.
+    if (
+        !plan.some(
+            ({ entry, isDir, parts }) =>
+                !isDir &amp;&amp;
+                parts[0] === 'Default' &amp;&amp;
+                parts.length > 1 &amp;&amp;
+                entry.uncompressedSize > 0,
+        )
+    ) {
+        throw new Error('RemoteAuth: zip has no session content');
+    }
+    return { plan, omitted };
+}
 
 /**
  * Remote-based authentication
  * @param {object} options - options
  * @param {object} options.store - Remote database store instance
  * @param {string} options.clientId - Client id to distinguish instances if you are using multiple, otherwise keep null if you are using only one instance
- * @param {string} options.dataPath - Change the default path for saving session files, default is: &quot;./.wwebjs_auth/&quot;
+ * @param {string} options.dataPath - Change the default path for saving session files, default is: "./.wwebjs_auth/"
  * @param {number} options.backupSyncIntervalMs - Sets the time interval for periodic session backups. Accepts values starting from 60000ms {1 minute}
  * @param {number} options.rmMaxRetries - Sets the maximum number of retries for removing the session directory
  */
@@ -62,61 +232,84 @@ class RemoteAuth extends BaseAuthStrategy {
         store,
         backupSyncIntervalMs,
         rmMaxRetries,
-    } &#x3D; {}) {
-        if (!fs &amp;amp;&amp;amp; !unzipper &amp;amp;&amp;amp; !archiver)
+    } = {}) {
+        if (!fs || !unzipper || !yazl)
             throw new Error(
-                &#x27;Optional Dependencies [fs-extra, unzipper, archiver] are required to use RemoteAuth. Make sure to run npm install correctly and remove the --no-optional flag&#x27;,
+                'Optional Dependencies [fs-extra, unzipper, yazl] are required to use RemoteAuth. Make sure to run npm install correctly and remove the --no-optional flag',
             );
         super();
 
-        const idRegex &#x3D; /^[-_\w]+$/i;
-        if (clientId &amp;amp;&amp;amp; !idRegex.test(clientId)) {
+        const idRegex = /^[-_\w]+$/i;
+        if (clientId &amp;&amp; !idRegex.test(clientId)) {
             throw new Error(
-                &#x27;Invalid clientId. Only alphanumeric characters, underscores and hyphens are allowed.&#x27;,
+                'Invalid clientId. Only alphanumeric characters, underscores and hyphens are allowed.',
             );
         }
-        if (!backupSyncIntervalMs || backupSyncIntervalMs &amp;lt; 60000) {
+        if (
+            !Number.isFinite(backupSyncIntervalMs) ||
+            backupSyncIntervalMs &lt; 60000
+        ) {
             throw new Error(
-                &#x27;Invalid backupSyncIntervalMs. Accepts values starting from 60000ms {1 minute}.&#x27;,
+                'Invalid backupSyncIntervalMs. Accepts values starting from 60000ms {1 minute}.',
             );
         }
-        if (!store) throw new Error(&#x27;Remote database store is required.&#x27;);
+        // Round 9: validated here, not left to explode inside fs.rm
+        // on a disconnect (-1, 1.5, NaN or a string all entered).
+        if (
+            rmMaxRetries != null &amp;&amp;
+            (!Number.isSafeInteger(rmMaxRetries) ||
+                rmMaxRetries &lt; 0 ||
+                rmMaxRetries > 1000)
+        ) {
+            throw new Error(
+                'Invalid rmMaxRetries. Accepts an integer from 0 to 1000.',
+            );
+        }
+        if (!store) throw new Error('Remote database store is required.');
 
-        this.store &#x3D; store;
-        this.clientId &#x3D; clientId;
-        this.backupSyncIntervalMs &#x3D; backupSyncIntervalMs;
-        this.dataPath &#x3D; path.resolve(dataPath || &#x27;./.wwebjs_auth/&#x27;);
-        this.tempDir &#x3D; &#x60;${this.dataPath}/wwebjs_temp_session_${this.clientId}&#x60;;
-        this.requiredDirs &#x3D; [
-            &#x27;Default&#x27;,
-            &#x27;IndexedDB&#x27;,
-            &#x27;Local Storage&#x27;,
-        ]; /* &#x3D;&gt; Required Files &amp;amp; Dirs in WWebJS to restore session */
-        this.rmMaxRetries &#x3D; rmMaxRetries ?? 4;
+        this.store = store;
+        this.clientId = clientId;
+        this.backupSyncIntervalMs = timerMs(backupSyncIntervalMs, 60000);
+        this.dataPath = path.resolve(dataPath || './.wwebjs_auth/');
+        this.tempDir = `${this.dataPath}/wwebjs_temp_session_${this.clientId}`;
+        this.requiredDirs = [
+            'Default',
+            'IndexedDB',
+            'Local Storage',
+        ]; /* => Required Files &amp; Dirs in WWebJS to restore session */
+        this.rmMaxRetries = rmMaxRetries ?? 4;
+        // Round 6: a session generation and a disconnect counter,
+        // not a boolean. destroy/disconnect bump the generation
+        // before their first await, so a ready still waiting
+        // (60 s initial delay, store, backup) can tell the session
+        // it was readying is gone; the counter keeps backups
+        // blocked until the LAST overlapping disconnect is out.
+        this.sessionGeneration = 0;
+        this.disconnectsInFlight = 0;
     }
 
     async beforeBrowserInitialized() {
-        const puppeteerOpts &#x3D; this.client.options.puppeteer;
-        const sessionDirName &#x3D; this.clientId
-            ? &#x60;RemoteAuth-${this.clientId}&#x60;
-            : &#x27;RemoteAuth&#x27;;
-        const dirPath &#x3D; path.join(this.dataPath, sessionDirName);
+        const puppeteerOpts = this.client.options.puppeteer;
+        const sessionDirName = this.clientId
+            ? `RemoteAuth-${this.clientId}`
+            : 'RemoteAuth';
+        const dirPath = path.join(this.dataPath, sessionDirName);
 
         if (
-            puppeteerOpts.userDataDir &amp;amp;&amp;amp;
-            puppeteerOpts.userDataDir !&#x3D;&#x3D; dirPath
+            puppeteerOpts.userDataDir &amp;&amp;
+            puppeteerOpts.userDataDir !== dirPath
         ) {
             throw new Error(
-                &#x27;RemoteAuth is not compatible with a user-supplied userDataDir.&#x27;,
+                'RemoteAuth is not compatible with a user-supplied userDataDir.',
             );
         }
 
-        this.userDataDir &#x3D; dirPath;
-        this.sessionName &#x3D; sessionDirName;
+        this.userDataDir = dirPath;
+        this.sessionName = sessionDirName;
 
         await this.extractRemoteSession();
 
-        this.client.options.puppeteer &#x3D; {
+        this.client.options.puppeteer = {
             ...puppeteerOpts,
             userDataDir: dirPath,
         };
@@ -127,60 +320,147 @@ class RemoteAuth extends BaseAuthStrategy {
     }
 
     async destroy() {
+        this.sessionGeneration++;
         clearInterval(this.backupSync);
     }
 
     async disconnect() {
-        await this.deleteRemoteSession();
-
-        let pathExists &#x3D; await this.isValidPath(this.userDataDir);
-        if (pathExists) {
-            await fs.promises
-                .rm(this.userDataDir, {
-                    recursive: true,
-                    force: true,
-                    maxRetries: this.rmMaxRetries,
-                })
-                .catch(() &#x3D;&gt; {});
-        }
+        // Round 6: generation and counter first, before any await:
+        // a ready in its 60 s wait is already stale, and no backup
+        // opens from here until every overlapping disconnect ends
+        // (a boolean let the first one out reopen the gate while
+        // the second was still deleting in the store).
+        this.sessionGeneration++;
+        this.disconnectsInFlight++;
         clearInterval(this.backupSync);
+        try {
+            // Round 4: disconnect refuses the same symlinks everything
+            // else refuses, before deleting anything, remote included. A
+            // linked dataPath or userDataDir used to make the recursive
+            // rm delete whatever the link pointed at.
+            await refuseSymlinks(this.dataPath);
+            if (this.userDataDir) await refuseSymlinks(this.userDataDir);
+            // Round 5: a backup already in flight settles BEFORE anything
+            // is deleted, and no new flight opens meanwhile. Deleting
+            // first let a slow store.save finish afterwards and resurrect
+            // the session a logout had just removed. A failed flight is
+            // its caller's error; it never blocks the disconnect.
+            if (this.backupInFlight) {
+                await this.backupInFlight.promise.catch(() => {});
+            }
+            await refuseSymlinks(this.dataPath);
+            if (this.userDataDir) await refuseSymlinks(this.userDataDir);
+            // Panel A1-5: a flip interrupted halfway is settled
+            // before deleting, so a logout removes the whole
+            // session and no incoming sibling resurrects it on
+            // the next start.
+            await this.recoverInterruptedRestore();
+            await this.deleteRemoteSession();
+
+            let pathExists = await this.isValidPath(this.userDataDir);
+            if (pathExists) {
+                await fs.promises
+                    .rm(this.userDataDir, {
+                        recursive: true,
+                        force: true,
+                        maxRetries: this.rmMaxRetries,
+                    })
+                    .catch(() => {});
+            }
+        } finally {
+            this.disconnectsInFlight--;
+        }
     }
 
     async afterAuthReady() {
-        const sessionExists &#x3D; await this.store.sessionExists({
+        // Round 6: ready belongs to the generation it started in,
+        // reverified after EVERY wait. A disconnect during the
+        // 60 s initial delay used to leave the backup and a live
+        // periodic interval behind the logout, ready to resurrect
+        // the deleted session if the profile reappeared. A ready
+        // that arrives while a disconnect is running is stale too.
+        if (this.disconnectsInFlight) return;
+        const generation = this.sessionGeneration;
+        const current = () =>
+            generation === this.sessionGeneration &amp;&amp; !this.disconnectsInFlight;
+        const sessionExists = await this.store.sessionExists({
             session: this.sessionName,
         });
+        if (!current()) return;
         if (!sessionExists) {
             await this.delay(
                 60000,
             ); /* Initial delay sync required for session to be stable enough to recover */
+            if (!current()) return;
             await this.storeRemoteSession({ emit: true });
+            if (!current()) return;
         }
-        var self &#x3D; this;
-        this.backupSync &#x3D; setInterval(async function () {
-            await self.storeRemoteSession();
-        }, this.backupSyncIntervalMs);
+        var self = this;
+        // Round 5: ready twice used to overwrite the handle and leave
+        // the first interval alive and unreachable, still backing up
+        // after destroy/disconnect. Only the last interval exists.
+        clearInterval(this.backupSync);
+        this.backupSync = setInterval(
+            async function () {
+                // An empty profile or a store down at backup time is
+                // reported, never an unhandled rejection that takes
+                // the client down with it.
+                await self
+                    .storeRemoteSession()
+                    .catch((e) => console.error('RemoteAuth backup:', e));
+            },
+            timerMs(this.backupSyncIntervalMs, 60000),
+        );
     }
 
     async storeRemoteSession(options) {
-        const pathExists &#x3D; await this.isValidPath(this.userDataDir);
-        if (!pathExists) return;
+        // Round 4: one backup in flight, ever. The store contract
+        // reads the fixed &lt;session>.zip, so overlapping backups
+        // (the 60 s interval with a slow store.save is enough) used
+        // to rename over and delete each other's zip mid-save. A
+        // caller that arrives during a backup joins that flight;
+        // the next interval backs up fresh, and a failed flight
+        // never blocks the following one.
+        if (this.disconnectsInFlight) return;
+        if (this.backupInFlight) {
+            // Round 5: the flight remembers whether ANY participant
+            // asked for the event; joining a silent flight used to
+            // lose the emit entirely.
+            if (options &amp;&amp; options.emit) this.backupInFlight.emit = true;
+            return this.backupInFlight.promise;
+        }
+        const flight = {
+            emit: Boolean(options &amp;&amp; options.emit),
+            promise: null,
+        };
+        this.backupInFlight = flight;
+        flight.promise = (async () => {
+            try {
+                const saved = await this.storeRemoteSessionOnce();
+                if (saved &amp;&amp; flight.emit)
+                    this.client.emit(Events.REMOTE_SESSION_SAVED);
+            } finally {
+                if (this.backupInFlight === flight) this.backupInFlight = null;
+            }
+        })();
+        return flight.promise;
+    }
+
+    async storeRemoteSessionOnce() {
+        const pathExists = await this.isValidPath(this.userDataDir);
+        if (!pathExists) return false;
 
         let compressedSessionPath;
         try {
-            compressedSessionPath &#x3D; await this.compressSession();
+            compressedSessionPath = await this.compressSession();
             await this.store.save({
                 session: this.sessionName,
             });
-            if (options &amp;amp;&amp;amp; options.emit)
-                this.client.emit(Events.REMOTE_SESSION_SAVED);
+            return true;
         } finally {
-            const paths &#x3D; [
-                this.tempDir,
-                ...(compressedSessionPath ? [compressedSessionPath] : []),
-            ];
+            const paths = compressedSessionPath ? [compressedSessionPath] : [];
             await Promise.allSettled(
-                paths.map((p) &#x3D;&gt;
+                paths.map((p) =>
                     fs.promises.rm(p, {
                         recursive: true,
                         force: true,
@@ -191,37 +471,274 @@ class RemoteAuth extends BaseAuthStrategy {
         }
     }
 
-    async extractRemoteSession() {
-        const pathExists &#x3D; await this.isValidPath(this.userDataDir);
-        const compressedSessionPath &#x3D; path.join(
-            this.dataPath,
-            &#x60;${this.sessionName}.zip&#x60;,
-        );
-        const sessionExists &#x3D; await this.store.sessionExists({
-            session: this.sessionName,
+    // Un restore que llega con otro en curso rechaza nombrado; la
+    // recuperacion sola (arranque, logout) espera su turno, porque
+    // dos disconnect solapados o un logout durante un restore deben
+    // asentarse en serie, no morir ni borrar a medias. La espera es
+    // acotada: un candado vivo que no se suelta en 15 minutos es el
+    // mismo error nombrado, nunca un cuelgue sin fin.
+    async withRestoreLock(fn, esperar = false) {
+        const lockPath = `${this.userDataDir}.rhodiz-restore.lock`;
+        const enCurso = restoreContext.getStore();
+        if (enCurso &amp;&amp; enCurso.lockPath === lockPath) return fn();
+        await refuseSymlinks(this.dataPath);
+        await refuseSymlinks(this.userDataDir);
+        await fs.promises.mkdir(this.dataPath, {
+            recursive: true,
+            mode: 0o700,
         });
-        if (pathExists) {
-            await fs.promises
-                .rm(this.userDataDir, {
+        const token = randomUUID();
+        const temporal = path.join(this.dataPath, `.rhodiz-lock-${token}`);
+        await fs.promises.writeFile(
+            temporal,
+            JSON.stringify({ pid: process.pid, host: os.hostname(), token }),
+            { mode: 0o600, flag: 'wx' },
+        );
+        try {
+            const limite = Date.now() + 15 * 60 * 1000;
+            for (;;) {
+                try {
+                    await fs.promises.link(temporal, lockPath);
+                    break;
+                } catch (e) {
+                    if (e.code !== 'EEXIST') throw e;
+                    if (await this.retiraCandadoMuerto(lockPath)) continue;
+                    if (!esperar || Date.now() > limite) {
+                        throw new Error(
+                            'RemoteAuth: another restore is already in ' +
+                                `progress for ${this.userDataDir}`,
+                        );
+                    }
+                    await new Promise((r) => setTimeout(r, 25));
+                }
+            }
+        } finally {
+            await fs.promises.rm(temporal, { force: true });
+        }
+        try {
+            return await restoreContext.run(
+                { lockPath, staging: new Set() },
+                fn,
+            );
+        } finally {
+            // Solo se suelta el candado propio: si el token ya no es
+            // el nuestro, ese candado es de otro restore.
+            const dueno = await fs.promises
+                .readFile(lockPath, 'utf8')
+                .then((t) => JSON.parse(t))
+                .catch(() => null);
+            if (dueno &amp;&amp; dueno.token === token) {
+                await fs.promises.rm(lockPath, { force: true });
+            }
+        }
+    }
+
+    // true si el candado que estorbaba ya no esta (era de un proceso
+    // muerto de esta maquina o desaparecio); false si hay un restore
+    // vivo. Un candado symlink, especial o ilegible se rechaza con
+    // nombre, y el de otra maquina no se juzga desde aqui.
+    async retiraCandadoMuerto(lockPath) {
+        const st = await fs.promises.lstat(lockPath).catch(() => null);
+        if (!st) return true;
+        if (!st.isFile()) {
+            throw new Error(
+                `RemoteAuth: refusing symlink or special restore lock ${lockPath}`,
+            );
+        }
+        let dueno;
+        try {
+            dueno = JSON.parse(await fs.promises.readFile(lockPath, 'utf8'));
+        } catch {
+            dueno = null;
+        }
+        if (
+            !dueno ||
+            !Number.isSafeInteger(dueno.pid) ||
+            typeof dueno.host !== 'string' ||
+            typeof dueno.token !== 'string'
+        ) {
+            throw new Error(
+                `RemoteAuth: refusing unreadable restore lock ${lockPath}`,
+            );
+        }
+        if (dueno.host !== os.hostname()) return false;
+        try {
+            process.kill(dueno.pid, 0);
+            return false;
+        } catch (e) {
+            if (e.code !== 'ESRCH') return false;
+        }
+        // Muerto: se aparta por rename (solo un recuperador lo logra)
+        // y se reverifica el token, por si entre la lectura y el
+        // rename nacio el candado vivo de otro restore.
+        const apartado = `${lockPath}.stale-${randomUUID()}`;
+        try {
+            await fs.promises.rename(lockPath, apartado);
+        } catch {
+            return true;
+        }
+        const real = await fs.promises
+            .readFile(apartado, 'utf8')
+            .then((t) => JSON.parse(t))
+            .catch(() => null);
+        if (!real || real.token !== dueno.token) {
+            await fs.promises.link(apartado, lockPath).catch(() => {});
+            await fs.promises.rm(apartado, { force: true });
+            return false;
+        }
+        await fs.promises.rm(apartado, { force: true });
+        return true;
+    }
+
+    // AUT-2: un corte durante la extraccion o el flip dejaba un
+    // .rhodiz-extract-* con la sesion completa y sin poda. Bajo el
+    // candado se podan los huerfanos de ESTA sesion (nombre nuevo y
+    // el legado sin sesion, que el codigo nuevo ya no crea): nunca
+    // el staging vivo, ni el de otra sesion, ni la sesion ni los
+    // hermanos legitimos del flip, y un symlink con pinta de
+    // huerfano pierde el enlace, jamas su destino.
+    async podaHuerfanosExtraccion() {
+        const propio = `.rhodiz-extract-${path.basename(this.userDataDir)}.`;
+        const vivo = restoreContext.getStore()?.staging;
+        const entradas = await fs.promises
+            .readdir(this.dataPath)
+            .catch(() => []);
+        for (const nombre of entradas) {
+            if (
+                !nombre.startsWith(propio) &amp;&amp;
+                !/^\.rhodiz-extract-[A-Za-z0-9]{6}$/.test(nombre)
+            ) {
+                continue;
+            }
+            const completo = path.join(this.dataPath, nombre);
+            if (vivo &amp;&amp; vivo.has(completo)) continue;
+            const st = await fs.promises.lstat(completo).catch(() => null);
+            if (!st) continue;
+            if (st.isSymbolicLink()) {
+                await fs.promises.unlink(completo);
+            } else if (st.isDirectory()) {
+                await fs.promises.rm(completo, {
                     recursive: true,
                     force: true,
-                    maxRetries: this.rmMaxRetries,
-                })
-                .catch(() &#x3D;&gt; {});
+                });
+            }
         }
+    }
+
+    // Panel A1-5: settle a restore flip interrupted by a crash.
+    // Siblings of userDataDir, on the same filesystem, so every
+    // step is a rename: .rhodiz-incoming only ever holds a session
+    // extracted and validated whole, .rhodiz-previous the one it
+    // replaces. Incoming present means the flip was decided and is
+    // finished here; previous alone goes back; previous beside a
+    // session is the cleanup a crash skipped. A state the flip
+    // never produces is not guessed at.
+    async recoverInterruptedRestore() {
+        if (!this.userDataDir) return;
+        return this.withRestoreLock(
+            () => this.recoverInterruptedRestoreOnce(),
+            true,
+        );
+    }
+
+    async recoverInterruptedRestoreOnce() {
+        await this.podaHuerfanosExtraccion();
+        const incoming = `${this.userDataDir}.rhodiz-incoming`;
+        const previous = `${this.userDataDir}.rhodiz-previous`;
+        await refuseSymlinks(this.dataPath);
+        await refuseSymlinks(this.userDataDir);
+        await refuseSymlinks(incoming);
+        await refuseSymlinks(previous);
+        const stat = (p) => fs.promises.lstat(p).catch(() => null);
+        const session = await stat(this.userDataDir);
+        const inc = await stat(incoming);
+        const prev = await stat(previous);
+        if (inc &amp;&amp; !inc.isDirectory()) {
+            throw new Error(
+                `RemoteAuth: refusing non-directory incoming ${incoming}`,
+            );
+        }
+        if (inc) {
+            if (session &amp;&amp; prev) {
+                throw new Error(
+                    'RemoteAuth: ambiguous interrupted restore, ' +
+                        'session, incoming and previous all present',
+                );
+            }
+            if (session) {
+                await fs.promises.rename(this.userDataDir, previous);
+            }
+            await fs.promises.rename(incoming, this.userDataDir);
+            await fs.promises.chmod(this.userDataDir, 0o700);
+            if (session || prev) {
+                await fs.promises.rm(previous, {
+                    recursive: true,
+                    force: true,
+                });
+            }
+        } else if (!session &amp;&amp; prev) {
+            await fs.promises.rename(previous, this.userDataDir);
+        } else if (prev) {
+            await fs.promises.rm(previous, {
+                recursive: true,
+                force: true,
+            });
+        }
+    }
+
+    async extractRemoteSession() {
+        return this.withRestoreLock(() => this.extractRemoteSessionOnce());
+    }
+
+    async extractRemoteSessionOnce() {
+        // Round 3: the previous session is never deleted before the
+        // remote archive is downloaded and fully validated.
+        // unCompressSession extracts to private staging and only a
+        // complete, valid archive replaces userDataDir; a corrupt or
+        // empty store archive leaves the session that was there.
+        await this.recoverInterruptedRestore();
+        await fs.promises.mkdir(this.dataPath, {
+            recursive: true,
+            mode: 0o700,
+        });
+        const compressedSessionPath = path.join(
+            this.dataPath,
+            `${this.sessionName}.zip`,
+        );
+        const sessionExists = await this.store.sessionExists({
+            session: this.sessionName,
+        });
         if (sessionExists) {
+            const existing = await fs.promises
+                .lstat(compressedSessionPath)
+                .catch(() => null);
+            if (existing &amp;&amp; !existing.isFile()) {
+                throw new Error(
+                    `RemoteAuth: refusing symlink or special zip ${compressedSessionPath}`,
+                );
+            }
+            if (existing) await fs.promises.unlink(compressedSessionPath);
             await this.store.extract({
                 session: this.sessionName,
                 path: compressedSessionPath,
             });
             await this.unCompressSession(compressedSessionPath);
         } else {
-            fs.mkdirSync(this.userDataDir, { recursive: true });
+            await fs.promises.rm(this.userDataDir, {
+                recursive: true,
+                force: true,
+                maxRetries: this.rmMaxRetries,
+            });
+            await fs.promises.mkdir(this.userDataDir, {
+                recursive: true,
+                mode: 0o700,
+            });
+            await fs.promises.chmod(this.userDataDir, 0o700);
         }
     }
 
     async deleteRemoteSession() {
-        const sessionExists &#x3D; await this.store.sessionExists({
+        const sessionExists = await this.store.sessionExists({
             session: this.sessionName,
         });
         if (sessionExists)
@@ -229,54 +746,327 @@ class RemoteAuth extends BaseAuthStrategy {
     }
 
     async compressSession() {
-        const stageDefaultPath &#x3D; path.join(this.tempDir, &#x27;Default&#x27;);
-        const userDataDefaultPath &#x3D; path.join(this.userDataDir, &#x27;Default&#x27;);
-
-        await fs.emptyDir(stageDefaultPath);
-        await this.copyByRequiredDirs(userDataDefaultPath, stageDefaultPath);
-
-        const archive &#x3D; archiver(&#x27;zip&#x27;);
-        const outPath &#x3D; path.join(this.dataPath, &#x60;${this.sessionName}.zip&#x60;);
-        const out &#x3D; fs.createWriteStream(outPath);
-
-        await new Promise((resolve, reject) &#x3D;&gt; {
-            out.once(&#x27;close&#x27;, resolve);
-            out.once(&#x27;error&#x27;, reject);
-            archive.once(&#x27;error&#x27;, reject);
-
-            archive.pipe(out);
-            archive.directory(this.tempDir, false);
-            archive.finalize();
+        await refuseSymlinks(this.dataPath);
+        await refuseSymlinks(this.userDataDir);
+        await fs.promises.mkdir(this.dataPath, {
+            recursive: true,
+            mode: 0o700,
         });
+        const outPath = path.join(this.dataPath, `${this.sessionName}.zip`);
+        const existing = await fs.promises.lstat(outPath).catch(() => null);
+        if (existing &amp;&amp; !existing.isFile()) {
+            throw new Error(
+                `RemoteAuth: refusing symlink or special zip target ${outPath}`,
+            );
+        }
+        // Round 3: a fresh private mkdtemp on every backup, never the
+        // predictable tempDir. A planted tempDir/Default symlink is
+        // never emptied or followed, and a planted hardlink or the
+        // leftovers of a crashed run can never travel in the session.
+        // tempDir stays as a property for compatibility, unused.
+        const staging = await fs.promises.mkdtemp(
+            path.join(this.dataPath, '.rhodiz-session-'),
+        );
+        try {
+            const tree = path.join(staging, 'tree');
+            const stageDefaultPath = path.join(tree, 'Default');
+            await fs.promises.mkdir(stageDefaultPath, {
+                recursive: true,
+                mode: 0o700,
+            });
+            await this.copyByRequiredDirs(
+                path.join(this.userDataDir, 'Default'),
+                stageDefaultPath,
+            );
+            // yazl, no archiver: archiver 8 fija readdir-glob 3 ->
+            // minimatch 10 vulnerable y los overrides del repo no viajan
+            // al consumidor. La copia previa ya dejo fuera symlinks,
+            // hardlinks y especiales; aqui solo entran directorios y
+            // ficheros regulares (lstat, nunca seguir enlaces), con
+            // modo privado en el propio zip.
+            const zipfile = new yazl.ZipFile();
+            let contentBytes = 0;
+            const intended = [];
+            const addTree = (dir) => {
+                for (const entry of fs.readdirSync(dir, {
+                    withFileTypes: true,
+                })) {
+                    const full = path.join(dir, entry.name);
+                    const rel = path
+                        .relative(tree, full)
+                        .split(path.sep)
+                        .join('/');
+                    intended.push(rel);
+                    if (entry.isDirectory()) {
+                        zipfile.addEmptyDirectory(rel, { mode: 0o40700 });
+                        addTree(full);
+                    } else if (entry.isFile()) {
+                        contentBytes += fs.statSync(full).size;
+                        zipfile.addFile(full, rel, { mode: 0o100600 });
+                    }
+                }
+            };
+            addTree(tree);
+            // Round 4: symmetric with restore. An emptied or
+            // recreated profile (no Default, empty directories, only
+            // zero-byte files) has no content, and backing it up used
+            // to overwrite the good remote session with a zip restore
+            // itself would reject, on the periodic interval, alone.
+            // Nothing is renamed over the target and store.save is
+            // never reached.
+            if (!contentBytes) {
+                throw new Error(
+                    'RemoteAuth: session has no content to back up',
+                );
+            }
+            // Written 0600 with O_EXCL in the private staging and
+            // renamed over the target: a pre-existing 0644 zip never
+            // holds the session, and no link is followed or truncated.
+            const staged = path.join(staging, 'session.zip');
+            const out = fs.createWriteStream(staged, {
+                mode: 0o600,
+                flags: 'wx',
+            });
+            await new Promise((resolve, reject) => {
+                out.once('close', resolve);
+                out.once('error', reject);
+                zipfile.outputStream.once('error', reject);
+                zipfile.outputStream.pipe(out);
+                zipfile.end();
+            });
+            await fs.promises.chmod(staged, 0o600);
+            // Round 10: the exact admission restore will judge,
+            // on the zip just written and before it can replace
+            // anything, with no omitted entry of our own.
+            const { plan, omitted } = admitSessionZip(
+                await unzipper.Open.file(staged),
+            );
+            // And the archive must hold exactly the entries that were
+            // meant: yazl silently turns a backslash into a slash, so
+            // judging the written zip alone would bless a session
+            // whose file restore puts somewhere else.
+            // Arrays, not a joined string: a filename may legally
+            // carry a newline, and fidelity must not be ambiguous.
+            const restored = plan.map(({ parts }) => parts.join('/')).sort();
+            if (
+                omitted.length ||
+                JSON.stringify(restored) !==
+                    JSON.stringify(intended.slice().sort())
+            ) {
+                throw new Error(
+                    'RemoteAuth: session entry restore would not ' +
+                        `preserve: ${omitted[0] || 'entry names differ'}`,
+                );
+            }
+            await fs.promises.rename(staged, outPath);
+        } finally {
+            await fs.promises.rm(staging, { recursive: true, force: true });
+        }
         return outPath;
     }
 
     async unCompressSession(compressedSessionPath) {
-        var stream &#x3D; fs.createReadStream(compressedSessionPath);
-        await new Promise((resolve, reject) &#x3D;&gt; {
-            stream
-                .pipe(
-                    unzipper.Extract({
-                        path: this.userDataDir,
-                        concurrency: 10,
-                    }),
-                )
-                .on(&#x27;error&#x27;, (err) &#x3D;&gt; reject(err))
-                .on(&#x27;finish&#x27;, () &#x3D;&gt; resolve());
+        return this.withRestoreLock(() =>
+            this.unCompressSessionOnce(compressedSessionPath),
+        );
+    }
+
+    async unCompressSessionOnce(compressedSessionPath) {
+        // Extraccion propia contenida, no unzipper.Extract a ciegas:
+        // entradas absolutas, con .. o backslash, symlinks y especiales
+        // se omiten; duplicados, CRC incorrecto, tamano real distinto
+        // del declarado y cualquier tope (entradas, fichero, total,
+        // ratio) rechazan. Todo se extrae a un staging privado y solo
+        // una extraccion completa sustituye la sesion: un zip corrupto
+        // no deja sesion parcial ni toca la anterior. 0700/0600 siempre.
+        await this.recoverInterruptedRestore();
+        const zipStat = await fs.promises.lstat(compressedSessionPath);
+        if (!zipStat.isFile()) {
+            throw new Error(
+                `RemoteAuth: refusing symlink or special zip ${compressedSessionPath}`,
+            );
+        }
+        const { plan } = admitSessionZip(
+            await unzipper.Open.file(compressedSessionPath),
+        );
+        await fs.promises.mkdir(this.dataPath, {
+            recursive: true,
+            mode: 0o700,
         });
-        await fs.promises.unlink(compressedSessionPath);
+        // AUT-2: el staging lleva su sesion en el nombre, para que
+        // la poda de huerfanos de una sesion nunca toque el staging
+        // vivo de otra que restaura a la vez en el mismo dataPath.
+        let staging = await fs.promises.mkdtemp(
+            path.join(
+                this.dataPath,
+                `.rhodiz-extract-${path.basename(this.userDataDir)}.`,
+            ),
+        );
+        restoreContext.getStore()?.staging.add(staging);
+        try {
+            for (const { entry, isDir, parts } of plan) {
+                const dest = path.join(staging, ...parts);
+                if (isDir) {
+                    await fs.promises.mkdir(dest, {
+                        recursive: true,
+                        mode: 0o700,
+                    });
+                    continue;
+                }
+                await fs.promises.mkdir(path.dirname(dest), {
+                    recursive: true,
+                    mode: 0o700,
+                });
+                let bytes = 0;
+                let crc = 0xffffffff;
+                const meter = new Transform({
+                    transform(chunk, encoding, callback) {
+                        bytes += chunk.length;
+                        // Tope DURANTE el streaming: un declarado pequeno
+                        // que expande a bomba se corta al pasarlo, no al
+                        // terminar de escribirla.
+                        if (bytes > entry.uncompressedSize) {
+                            return callback(
+                                new Error(
+                                    `RemoteAuth: zip entry size mismatch: ${entry.path}`,
+                                ),
+                            );
+                        }
+                        for (const byte of chunk) {
+                            crc = CRC_TABLE[(crc ^ byte) &amp; 0xff] ^ (crc >>> 8);
+                        }
+                        callback(null, chunk);
+                    },
+                });
+                await pipeline(
+                    entry.stream(),
+                    meter,
+                    fs.createWriteStream(dest, { mode: 0o600, flags: 'wx' }),
+                );
+                if (bytes !== entry.uncompressedSize) {
+                    throw new Error(
+                        `RemoteAuth: zip entry size mismatch: ${entry.path}`,
+                    );
+                }
+                if ((crc ^ 0xffffffff) >>> 0 !== entry.crc32 >>> 0) {
+                    throw new Error(
+                        `RemoteAuth: zip entry CRC mismatch: ${entry.path}`,
+                    );
+                }
+                await fs.promises.chmod(dest, 0o600);
+            }
+            // Panel A1-5: the flip itself is crash-safe, not only the
+            // extraction. The complete, validated staging is renamed to
+            // the deterministic incoming sibling and the same recovery
+            // that runs at every start settles it: old session aside,
+            // incoming in place, old removed. A power cut between any
+            // two steps leaves a state recoverInterruptedRestore()
+            // finishes, never a missing or half session.
+            await this.recoverInterruptedRestore();
+            await fs.promises.rename(
+                staging,
+                `${this.userDataDir}.rhodiz-incoming`,
+            );
+            staging = null;
+            await this.recoverInterruptedRestore();
+            await fs.promises.unlink(compressedSessionPath);
+        } catch (e) {
+            // AUT-2: la limpieza cubre tambien el flip, no solo la
+            // extraccion; si el staging ya es el incoming legitimo
+            // no se toca, que de el se encarga la recuperacion.
+            if (staging) {
+                await fs.promises.rm(staging, {
+                    recursive: true,
+                    force: true,
+                });
+            }
+            throw e;
+        }
     }
 
     async copyByRequiredDirs(from, to) {
+        // Copia solo directorios y ficheros regulares segun lstat:
+        // symlinks (raiz Default incluida, a fuera, internos o rotos),
+        // hardlinks, FIFOs y especiales se omiten sin tumbar la copia;
+        // cada fichero se abre O_NOFOLLOW y se reverifica por fstat, y
+        // la sesion viaja 0700/0600.
+        const root = await fs.promises.lstat(from).catch(() => null);
+        if (!root || !root.isDirectory()) return;
+        const copyTree = async (src, dest) => {
+            const st = await fs.promises.lstat(src).catch(() => null);
+            if (!st || st.isSymbolicLink()) return;
+            if (st.isDirectory()) {
+                await fs.promises.mkdir(dest, { recursive: true, mode: 0o700 });
+                // Round 11: names are read as BYTES. As text, a
+                // non-UTF-8 filename (legal on Linux) came back with
+                // a replacement character, did not exist and was
+                // omitted without a word, so the interval overwrote
+                // the good session with an incomplete one. What the
+                // zip cannot represent is refused by name before the
+                // store, never silently dropped; a real U+FFFD is
+                // valid UTF-8 and travels.
+                for (const name of await fs.promises.readdir(src, {
+                    encoding: 'buffer',
+                })) {
+                    // Round 12: judge the raw entry before its name.
+                    // Symlinks and specials are omitted by contract,
+                    // so a non-UTF-8 symlink must not kill the whole
+                    // backup; and ignoreBOM keeps a leading BOM as
+                    // part of a valid name instead of silently
+                    // looking for a different file.
+                    const cruda = Buffer.concat([
+                        Buffer.from(src + path.sep),
+                        name,
+                    ]);
+                    const entrada = await fs.promises
+                        .lstat(cruda)
+                        .catch(() => null);
+                    if (
+                        !entrada ||
+                        entrada.isSymbolicLink() ||
+                        (!entrada.isDirectory() &amp;&amp;
+                            !(entrada.isFile() &amp;&amp; entrada.nlink === 1))
+                    ) {
+                        continue;
+                    }
+                    let texto;
+                    try {
+                        texto = new TextDecoder('utf-8', {
+                            fatal: true,
+                            ignoreBOM: true,
+                        }).decode(name);
+                    } catch {
+                        throw new Error(
+                            'RemoteAuth: session filename is not valid ' +
+                                'UTF-8 and the zip would not preserve it',
+                        );
+                    }
+                    await copyTree(
+                        path.join(src, texto),
+                        path.join(dest, texto),
+                    );
+                }
+            } else if (st.isFile() &amp;&amp; st.nlink === 1) {
+                const handle = await fs.promises.open(
+                    src,
+                    fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0),
+                );
+                const real = await handle.stat();
+                if (!real.isFile() || real.nlink !== 1) {
+                    await handle.close();
+                    return;
+                }
+                await pipeline(
+                    handle.createReadStream(),
+                    fs.createWriteStream(dest, { mode: 0o600, flags: 'wx' }),
+                );
+                await fs.promises.chmod(dest, 0o600);
+            }
+        };
         for (const d of this.requiredDirs) {
-            const src &#x3D; path.join(from, d);
+            const src = path.join(from, d);
             if (await this.isValidPath(src)) {
-                const dest &#x3D; path.join(to, path.basename(src));
-                await fs.promises.cp(src, dest, {
-                    recursive: true,
-                    force: true,
-                    errorOnExist: false,
-                });
+                await copyTree(src, path.join(to, path.basename(src)));
             }
         }
     }
@@ -291,31 +1081,33 @@ class RemoteAuth extends BaseAuthStrategy {
     }
 
     async delay(ms) {
-        return new Promise((resolve) &#x3D;&gt; setTimeout(resolve, ms));
+        return new Promise((resolve) => setTimeout(resolve, timerMs(ms, 0)));
     }
 }
 
-module.exports &#x3D; RemoteAuth;
-</code></pre>
-          </article>
-        </div>
-      </div>
-      <nav id="jsdoc-toc-nav" role="navigation"></nav>
-    </div>
-  </div>
-  <footer id="jsdoc-footer" class="jsdoc-footer">
-    <div id="jsdoc-footer-container">
-      <p>
-        Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc</a> 3.6.11 on November 12, 2026.
-      </p>
-    </div>
-  </footer>
-  <script src="scripts/jquery.min.js"></script>
-  <script src="scripts/tree.jquery.js"></script>
-  <script src="scripts/prettify.js"></script>
-  <script src="scripts/jsdoc-toc.js"></script>
-  <script src="scripts/linenumber.js"></script>
-  <script src="scripts/scrollanchor.js"></script>
-</body>
+RemoteAuth.LIMITS = LIMITS;
 
+module.exports = RemoteAuth;
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Base.html">Base</a></li><li><a href="BaseAuthStrategy.html">BaseAuthStrategy</a></li><li><a href="Broadcast.html">Broadcast</a></li><li><a href="BusinessContact.html">BusinessContact</a></li><li><a href="Buttons.html">Buttons</a></li><li><a href="Call.html">Call</a></li><li><a href="Channel.html">Channel</a></li><li><a href="Chat.html">Chat</a></li><li><a href="Client.html">Client</a></li><li><a href="ClientInfo.html">ClientInfo</a></li><li><a href="Contact.html">Contact</a></li><li><a href="GroupChat.html">GroupChat</a></li><li><a href="GroupNotification.html">GroupNotification</a></li><li><a href="InterfaceController.html">InterfaceController</a></li><li><a href="Label.html">Label</a></li><li><a href="List.html">List</a></li><li><a href="LocalAuth.html">LocalAuth</a></li><li><a href="LocalWebCache.html">LocalWebCache</a></li><li><a href="Location.html">Location</a></li><li><a href="Message.html">Message</a></li><li><a href="MessageMedia.html">MessageMedia</a></li><li><a href="NoAuth.html">NoAuth</a></li><li><a href="Order.html">Order</a></li><li><a href="Payment.html">Payment</a></li><li><a href="Poll.html">Poll</a></li><li><a href="PollVote.html">PollVote</a></li><li><a href="PrivateChat.html">PrivateChat</a></li><li><a href="PrivateContact.html">PrivateContact</a></li><li><a href="Product.html">Product</a></li><li><a href="Reaction.html">Reaction</a></li><li><a href="RemoteAuth.html">RemoteAuth</a></li><li><a href="RemoteWebCache.html">RemoteWebCache</a></li><li><a href="ScheduledEvent.html">ScheduledEvent</a></li><li><a href="Util.html">Util</a></li><li><a href="WebCache.html">WebCache</a></li></ul><h3>Events</h3><ul><li><a href="Client.html#event:auth_failure">auth_failure</a></li><li><a href="Client.html#event:authenticated">authenticated</a></li><li><a href="Client.html#event:change_battery">change_battery</a></li><li><a href="Client.html#event:change_state">change_state</a></li><li><a href="Client.html#event:chat_archived">chat_archived</a></li><li><a href="Client.html#event:chat_removed">chat_removed</a></li><li><a href="Client.html#event:contact_changed">contact_changed</a></li><li><a href="Client.html#event:disconnected">disconnected</a></li><li><a href="Client.html#event:group_admin_changed">group_admin_changed</a></li><li><a href="Client.html#event:group_join">group_join</a></li><li><a href="Client.html#event:group_leave">group_leave</a></li><li><a href="Client.html#event:group_membership_request">group_membership_request</a></li><li><a href="Client.html#event:group_update">group_update</a></li><li><a href="Client.html#event:incoming_call">incoming_call</a></li><li><a href="Client.html#event:media_uploaded">media_uploaded</a></li><li><a href="Client.html#event:message">message</a></li><li><a href="Client.html#event:message_ack">message_ack</a></li><li><a href="Client.html#event:message_ciphertext">message_ciphertext</a></li><li><a href="Client.html#event:message_ciphertext_failed">message_ciphertext_failed</a></li><li><a href="Client.html#event:message_create">message_create</a></li><li><a href="Client.html#event:message_edit">message_edit</a></li><li><a href="Client.html#event:message_reaction">message_reaction</a></li><li><a href="Client.html#event:message_revoke_everyone">message_revoke_everyone</a></li><li><a href="Client.html#event:message_revoke_me">message_revoke_me</a></li><li><a href="Client.html#event:qr">qr</a></li><li><a href="Client.html#event:ready">ready</a></li><li><a href="Client.html#event:vote_update">vote_update</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ChatTypes">ChatTypes</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#GroupNotificationTypes">GroupNotificationTypes</a></li><li><a href="global.html#MessageAck">MessageAck</a></li><li><a href="global.html#MessageTypes">MessageTypes</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#WAState">WAState</a></li><li><a href="global.html#exposeFunctionIfAbsent">exposeFunctionIfAbsent</a></li><li><a href="global.html#loadPuppeteer">loadPuppeteer</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
 </html>
