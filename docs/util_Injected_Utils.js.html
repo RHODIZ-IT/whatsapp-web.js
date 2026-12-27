@@ -1,38 +1,33 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta name="generator" content="JSDoc 3.6.11">
-  <meta charset="utf-8">
-  <title>whatsapp-web.js 1.34.8 &raquo; Source: util/Injected/Utils.js</title>
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Karla:400,400i,700,700i" type="text/css">
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Noto+Serif:400,400i,700,700i" type="text/css">
-  <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Inconsolata:500" type="text/css">
-  <link href="css/baseline.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <title>JSDoc: Source: util/Injected/Utils.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
 </head>
 
-<body onload="prettyPrint()">
-  <nav id="jsdoc-navbar" role="navigation" class="jsdoc-navbar">
-    <div id="jsdoc-navbar-container">
-      <div id="jsdoc-navbar-content">
-        <a href="index.html" class="jsdoc-navbar-package-name">whatsapp-web.<wbr>js 1.<wbr>34.<wbr>8</a>
-      </div>
-    </div>
-  </nav>
-  <div id="jsdoc-body-container">
-    <div id="jsdoc-content">
-      <div id="jsdoc-content-container">
-        <div id="jsdoc-banner" role="banner">
-        </div>
-        <div id="jsdoc-main" role="main">
-          <header class="page-header">
-            <h1>Source: util/Injected/Utils.js</h1>
-          </header>
-          <article>
-            <pre class="prettyprint linenums"><code>&#x27;use strict&#x27;;
+<body>
 
-exports.LoadUtils &#x3D; () &#x3D;&gt; {
-    window.WWebJS &#x3D; {};
+<div id="main">
+
+    <h1 class="page-title">Source: util/Injected/Utils.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>'use strict';
+
+exports.LoadUtils = () => {
+    window.WWebJS = {};
 
     /**
      * Helper function that compares between two WWeb versions. Its purpose is to help the developer to choose the correct code implementation depending on the comparison value and the WWeb version.
@@ -41,46 +36,46 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
      * @param {string} rOperand The right operand for the WWeb version string to compare with
      * @returns {boolean} Boolean value that indicates the result of the comparison
      */
-    window.WWebJS.compareWwebVersions &#x3D; (lOperand, operator, rOperand) &#x3D;&gt; {
-        if (![&#x27;&gt;&#x27;, &#x27;&gt;&#x3D;&#x27;, &#x27;&amp;lt;&#x27;, &#x27;&amp;lt;&#x3D;&#x27;, &#x27;&#x3D;&#x27;].includes(operator)) {
+    window.WWebJS.compareWwebVersions = (lOperand, operator, rOperand) => {
+        if (!['>', '>=', '&lt;', '&lt;=', '='].includes(operator)) {
             throw new (class _ extends Error {
                 constructor(m) {
                     super(m);
-                    this.name &#x3D; &#x27;CompareWwebVersionsError&#x27;;
+                    this.name = 'CompareWwebVersionsError';
                 }
-            })(&#x27;Invalid comparison operator is provided&#x27;);
+            })('Invalid comparison operator is provided');
         }
-        if (typeof lOperand !&#x3D;&#x3D; &#x27;string&#x27; || typeof rOperand !&#x3D;&#x3D; &#x27;string&#x27;) {
+        if (typeof lOperand !== 'string' || typeof rOperand !== 'string') {
             throw new (class _ extends Error {
                 constructor(m) {
                     super(m);
-                    this.name &#x3D; &#x27;CompareWwebVersionsError&#x27;;
+                    this.name = 'CompareWwebVersionsError';
                 }
-            })(&#x27;A non-string WWeb version type is provided&#x27;);
+            })('A non-string WWeb version type is provided');
         }
 
-        lOperand &#x3D; lOperand.replace(/-beta$/, &#x27;&#x27;);
-        rOperand &#x3D; rOperand.replace(/-beta$/, &#x27;&#x27;);
+        lOperand = lOperand.replace(/-beta$/, '');
+        rOperand = rOperand.replace(/-beta$/, '');
 
-        while (lOperand.length !&#x3D;&#x3D; rOperand.length) {
-            lOperand.length &gt; rOperand.length
-                ? (rOperand &#x3D; rOperand.concat(&#x27;0&#x27;))
-                : (lOperand &#x3D; lOperand.concat(&#x27;0&#x27;));
+        while (lOperand.length !== rOperand.length) {
+            lOperand.length > rOperand.length
+                ? (rOperand = rOperand.concat('0'))
+                : (lOperand = lOperand.concat('0'));
         }
 
-        lOperand &#x3D; Number(lOperand.replace(/\./g, &#x27;&#x27;));
-        rOperand &#x3D; Number(rOperand.replace(/\./g, &#x27;&#x27;));
+        lOperand = Number(lOperand.replace(/\./g, ''));
+        rOperand = Number(rOperand.replace(/\./g, ''));
 
-        return operator &#x3D;&#x3D;&#x3D; &#x27;&gt;&#x27;
-            ? lOperand &gt; rOperand
-            : operator &#x3D;&#x3D;&#x3D; &#x27;&gt;&#x3D;&#x27;
-              ? lOperand &gt;&#x3D; rOperand
-              : operator &#x3D;&#x3D;&#x3D; &#x27;&amp;lt;&#x27;
-                ? lOperand &amp;lt; rOperand
-                : operator &#x3D;&#x3D;&#x3D; &#x27;&amp;lt;&#x3D;&#x27;
-                  ? lOperand &amp;lt;&#x3D; rOperand
-                  : operator &#x3D;&#x3D;&#x3D; &#x27;&#x3D;&#x27;
-                    ? lOperand &#x3D;&#x3D;&#x3D; rOperand
+        return operator === '>'
+            ? lOperand > rOperand
+            : operator === '>='
+              ? lOperand >= rOperand
+              : operator === '&lt;'
+                ? lOperand &lt; rOperand
+                : operator === '&lt;='
+                  ? lOperand &lt;= rOperand
+                  : operator === '='
+                    ? lOperand === rOperand
                     : false;
     };
 
@@ -95,23 +90,23 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
      * @param {TargetOptions} target Options specifying the target function to search for modifying
      * @param {Function} callback Modified function
      */
-    window.WWebJS.injectToFunction &#x3D; (target, callback) &#x3D;&gt; {
+    window.WWebJS.injectToFunction = (target, callback) => {
         try {
-            let module &#x3D; window.require(target.module);
+            let module = window.require(target.module);
             if (!module) return;
 
-            const path &#x3D; target.function.split(&#x27;.&#x27;);
-            const funcName &#x3D; path.pop();
+            const path = target.function.split('.');
+            const funcName = path.pop();
 
             for (const key of path) {
                 if (!module[key]) return;
-                module &#x3D; module[key];
+                module = module[key];
             }
 
-            const originalFunction &#x3D; module[funcName];
-            if (typeof originalFunction !&#x3D;&#x3D; &#x27;function&#x27;) return;
+            const originalFunction = module[funcName];
+            if (typeof originalFunction !== 'function') return;
 
-            module[funcName] &#x3D; ((...args) &#x3D;&gt; {
+            module[funcName] = ((...args) => {
                 try {
                     return callback(module, originalFunction, ...args);
                 } catch {
@@ -124,33 +119,33 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
     };
 
     window.WWebJS.injectToFunction(
-        { module: &#x27;WAWebBackendJobsCommon&#x27;, function: &#x27;mediaTypeFromProtobuf&#x27; },
-        (module, func, ...args) &#x3D;&gt; {
-            const [proto] &#x3D; args;
+        { module: 'WAWebBackendJobsCommon', function: 'mediaTypeFromProtobuf' },
+        (module, func, ...args) => {
+            const [proto] = args;
             return proto.locationMessage ? null : func(...args);
         },
     );
 
     window.WWebJS.injectToFunction(
-        { module: &#x27;WAWebE2EProtoUtils&#x27;, function: &#x27;typeAttributeFromProtobuf&#x27; },
-        (module, func, ...args) &#x3D;&gt; {
-            const [proto] &#x3D; args;
+        { module: 'WAWebE2EProtoUtils', function: 'typeAttributeFromProtobuf' },
+        (module, func, ...args) => {
+            const [proto] = args;
             return proto.locationMessage || proto.groupInviteMessage
-                ? &#x27;text&#x27;
+                ? 'text'
                 : func(...args);
         },
     );
 
-    window.WWebJS.forwardMessage &#x3D; async (chatId, msgId) &#x3D;&gt; {
-        const msg &#x3D;
-            window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+    window.WWebJS.forwardMessage = async (chatId, msgId) => {
+        const msg =
+            window.require('WAWebCollections').Msg.get(msgId) ||
             (
                 await window
-                    .require(&#x27;WAWebCollections&#x27;)
+                    .require('WAWebCollections')
                     .Msg.getMessagesById([msgId])
             )?.messages?.[0];
-        const chat &#x3D; await window.WWebJS.getChat(chatId, { getAsModel: false });
-        return await window.require(&#x27;WAWebChatForwardMessage&#x27;).forwardMessages({
+        const chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
+        return await window.require('WAWebChatForwardMessage').forwardMessages({
             chat: chat,
             msgs: [msg],
             multicast: true,
@@ -159,32 +154,32 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         });
     };
 
-    window.WWebJS.sendSeen &#x3D; async (chatId) &#x3D;&gt; {
-        const chat &#x3D; await window.WWebJS.getChat(chatId, { getAsModel: false });
+    window.WWebJS.sendSeen = async (chatId) => {
+        const chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
         if (chat) {
-            window.require(&#x27;WAWebStreamModel&#x27;).Stream.markAvailable();
-            await window.require(&#x27;WAWebUpdateUnreadChatAction&#x27;).sendSeen({
+            window.require('WAWebStreamModel').Stream.markAvailable();
+            await window.require('WAWebUpdateUnreadChatAction').sendSeen({
                 chat: chat,
                 threadId: undefined,
             });
-            window.require(&#x27;WAWebStreamModel&#x27;).Stream.markUnavailable();
+            window.require('WAWebStreamModel').Stream.markUnavailable();
             return true;
         }
         return false;
     };
 
-    window.WWebJS.sendMessage &#x3D; async (chat, content, options &#x3D; {}) &#x3D;&gt; {
-        const { getIsNewsletter, getIsBroadcast } &#x3D;
-            window.require(&#x27;WAWebChatGetters&#x27;);
-        const isChannel &#x3D; getIsNewsletter(chat);
-        const isStatus &#x3D; getIsBroadcast(chat);
+    window.WWebJS.sendMessage = async (chat, content, options = {}) => {
+        const { getIsNewsletter, getIsBroadcast } =
+            window.require('WAWebChatGetters');
+        const isChannel = getIsNewsletter(chat);
+        const isStatus = getIsBroadcast(chat);
 
-        const { findLink } &#x3D; window.require(&#x27;WALinkify&#x27;);
+        const { findLink } = window.require('WALinkify');
 
-        let mediaOptions &#x3D; {};
+        let mediaOptions = {};
         if (options.media) {
-            mediaOptions &#x3D;
-                options.sendMediaAsSticker &amp;amp;&amp;amp; !isChannel &amp;amp;&amp;amp; !isStatus
+            mediaOptions =
+                options.sendMediaAsSticker &amp;&amp; !isChannel &amp;&amp; !isStatus
                     ? await window.WWebJS.processStickerData(options.media)
                     : await window.WWebJS.processMediaData(options.media, {
                           forceSticker: options.sendMediaAsSticker,
@@ -195,38 +190,38 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
                           sendToChannel: isChannel,
                           sendToStatus: isStatus,
                       });
-            mediaOptions.caption &#x3D; options.caption;
-            content &#x3D; options.sendMediaAsSticker
+            mediaOptions.caption = options.caption;
+            content = options.sendMediaAsSticker
                 ? undefined
                 : mediaOptions.preview;
-            mediaOptions.isViewOnce &#x3D; options.isViewOnce;
+            mediaOptions.isViewOnce = options.isViewOnce;
             delete options.media;
             delete options.sendMediaAsSticker;
         }
 
-        let quotedMsgOptions &#x3D; {};
+        let quotedMsgOptions = {};
         if (options.quotedMessageId) {
-            let quotedMessage &#x3D; window
-                .require(&#x27;WAWebCollections&#x27;)
+            let quotedMessage = window
+                .require('WAWebCollections')
                 .Msg.get(options.quotedMessageId);
-            !quotedMessage &amp;amp;&amp;amp;
-                (quotedMessage &#x3D; (
+            !quotedMessage &amp;&amp;
+                (quotedMessage = (
                     await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .Msg.getMessagesById([options.quotedMessageId])
                 )?.messages?.[0]);
             if (quotedMessage) {
-                const ReplyUtils &#x3D; window.require(&#x27;WAWebMsgReply&#x27;);
-                const canReply &#x3D; ReplyUtils
+                const ReplyUtils = window.require('WAWebMsgReply');
+                const canReply = ReplyUtils
                     ? ReplyUtils.canReplyMsg(quotedMessage.unsafe())
                     : quotedMessage.canReply();
 
                 if (canReply) {
-                    quotedMsgOptions &#x3D; quotedMessage.msgContextInfo(chat);
+                    quotedMsgOptions = quotedMessage.msgContextInfo(chat);
                 }
             } else {
                 if (!options.ignoreQuoteErrors) {
-                    throw new Error(&#x27;Could not get the quoted message.&#x27;);
+                    throw new Error('Could not get the quoted message.');
                 }
             }
 
@@ -235,26 +230,26 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         }
 
         if (options.mentionedJidList) {
-            options.mentionedJidList &#x3D; options.mentionedJidList.map((id) &#x3D;&gt;
-                window.require(&#x27;WAWebWidFactory&#x27;).createWid(id),
+            options.mentionedJidList = options.mentionedJidList.map((id) =>
+                window.require('WAWebWidFactory').createWid(id),
             );
-            options.mentionedJidList &#x3D; options.mentionedJidList.filter(Boolean);
+            options.mentionedJidList = options.mentionedJidList.filter(Boolean);
         }
 
         if (options.groupMentions) {
-            options.groupMentions &#x3D; options.groupMentions.map((e) &#x3D;&gt; ({
+            options.groupMentions = options.groupMentions.map((e) => ({
                 groupSubject: e.subject,
-                groupJid: window.require(&#x27;WAWebWidFactory&#x27;).createWid(e.id),
+                groupJid: window.require('WAWebWidFactory').createWid(e.id),
             }));
         }
 
-        let locationOptions &#x3D; {};
+        let locationOptions = {};
         if (options.location) {
-            let { latitude, longitude, description, url } &#x3D; options.location;
-            url &#x3D; findLink(url)?.href;
-            url &amp;amp;&amp;amp; !description &amp;amp;&amp;amp; (description &#x3D; url);
-            locationOptions &#x3D; {
-                type: &#x27;location&#x27;,
+            let { latitude, longitude, description, url } = options.location;
+            url = findLink(url)?.href;
+            url &amp;&amp; !description &amp;&amp; (description = url);
+            locationOptions = {
+                type: 'location',
                 loc: description,
                 lat: latitude,
                 lng: longitude,
@@ -263,104 +258,104 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
             delete options.location;
         }
 
-        let pollOptions &#x3D; {};
+        let pollOptions = {};
         if (options.poll) {
-            const { pollName, pollOptions: _pollOptions } &#x3D; options.poll;
-            const { allowMultipleAnswers, messageSecret } &#x3D;
+            const { pollName, pollOptions: _pollOptions } = options.poll;
+            const { allowMultipleAnswers, messageSecret } =
                 options.poll.options;
-            pollOptions &#x3D; {
-                kind: &#x27;pollCreation&#x27;,
-                type: &#x27;poll_creation&#x27;,
+            pollOptions = {
+                kind: 'pollCreation',
+                type: 'poll_creation',
                 pollName: pollName,
                 pollOptions: _pollOptions,
                 pollSelectableOptionsCount: allowMultipleAnswers ? 0 : 1,
                 messageSecret:
-                    Array.isArray(messageSecret) &amp;amp;&amp;amp; messageSecret.length &#x3D;&#x3D;&#x3D; 32
+                    Array.isArray(messageSecret) &amp;&amp; messageSecret.length === 32
                         ? new Uint8Array(messageSecret)
                         : window.crypto.getRandomValues(new Uint8Array(32)),
             };
             delete options.poll;
         }
 
-        let eventOptions &#x3D; {};
+        let eventOptions = {};
         if (options.event) {
-            const { name, startTimeTs, eventSendOptions } &#x3D; options.event;
-            const { messageSecret } &#x3D; eventSendOptions;
-            eventOptions &#x3D; {
-                type: &#x27;event_creation&#x27;,
+            const { name, startTimeTs, eventSendOptions } = options.event;
+            const { messageSecret } = eventSendOptions;
+            eventOptions = {
+                type: 'event_creation',
                 eventName: name,
                 eventDescription: eventSendOptions.description,
                 eventStartTime: startTimeTs,
                 eventEndTime: eventSendOptions.endTimeTs,
-                eventLocation: eventSendOptions.location &amp;amp;&amp;amp; {
+                eventLocation: eventSendOptions.location &amp;&amp; {
                     degreesLatitude: 0,
                     degreesLongitude: 0,
                     name: eventSendOptions.location,
                 },
                 eventJoinLink:
-                    eventSendOptions.callType &#x3D;&#x3D;&#x3D; &#x27;none&#x27;
+                    eventSendOptions.callType === 'none'
                         ? null
                         : await window
-                              .require(&#x27;WAWebGenerateEventCallLink&#x27;)
+                              .require('WAWebGenerateEventCallLink')
                               .createEventCallLink(
                                   startTimeTs,
                                   eventSendOptions.callType,
                               ),
                 isEventCanceled: eventSendOptions.isEventCanceled,
                 messageSecret:
-                    Array.isArray(messageSecret) &amp;amp;&amp;amp; messageSecret.length &#x3D;&#x3D;&#x3D; 32
+                    Array.isArray(messageSecret) &amp;&amp; messageSecret.length === 32
                         ? new Uint8Array(messageSecret)
                         : window.crypto.getRandomValues(new Uint8Array(32)),
             };
             delete options.event;
         }
 
-        let vcardOptions &#x3D; {};
+        let vcardOptions = {};
         if (options.contactCard) {
-            let contact &#x3D; await window
-                .require(&#x27;WAWebCollections&#x27;)
+            let contact = await window
+                .require('WAWebCollections')
                 .Contact.find(options.contactCard);
-            vcardOptions &#x3D; {
+            vcardOptions = {
                 body: window
-                    .require(&#x27;WAWebFrontendVcardUtils&#x27;)
+                    .require('WAWebFrontendVcardUtils')
                     .vcardFromContactModel(contact).vcard,
-                type: &#x27;vcard&#x27;,
+                type: 'vcard',
                 vcardFormattedName: contact.formattedName,
             };
             delete options.contactCard;
         } else if (options.contactCardList) {
-            let contacts &#x3D; await Promise.all(
-                options.contactCardList.map((c) &#x3D;&gt;
-                    window.require(&#x27;WAWebCollections&#x27;).Contact.find(c),
+            let contacts = await Promise.all(
+                options.contactCardList.map((c) =>
+                    window.require('WAWebCollections').Contact.find(c),
                 ),
             );
-            let vcards &#x3D; contacts.map((c) &#x3D;&gt;
+            let vcards = contacts.map((c) =>
                 window
-                    .require(&#x27;WAWebFrontendVcardUtils&#x27;)
+                    .require('WAWebFrontendVcardUtils')
                     .vcardFromContactModel(c),
             );
-            vcardOptions &#x3D; {
-                type: &#x27;multi_vcard&#x27;,
+            vcardOptions = {
+                type: 'multi_vcard',
                 vcardList: vcards,
                 body: null,
             };
             delete options.contactCardList;
         } else if (
-            options.parseVCards &amp;amp;&amp;amp;
-            typeof content &#x3D;&#x3D;&#x3D; &#x27;string&#x27; &amp;amp;&amp;amp;
-            content.startsWith(&#x27;BEGIN:VCARD&#x27;)
+            options.parseVCards &amp;&amp;
+            typeof content === 'string' &amp;&amp;
+            content.startsWith('BEGIN:VCARD')
         ) {
             delete options.parseVCards;
             delete options.linkPreview;
             try {
-                const parsed &#x3D; window
-                    .require(&#x27;WAWebVcardParsingUtils&#x27;)
+                const parsed = window
+                    .require('WAWebVcardParsingUtils')
                     .parseVcard(content);
                 if (parsed) {
-                    vcardOptions &#x3D; {
-                        type: &#x27;vcard&#x27;,
+                    vcardOptions = {
+                        type: 'vcard',
                         vcardFormattedName: window
-                            .require(&#x27;WAWebVcardGetNameFromParsed&#x27;)
+                            .require('WAWebVcardGetNameFromParsed')
                             .vcardGetNameFromParsed(parsed),
                     };
                 }
@@ -371,30 +366,30 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
 
         if (options.linkPreview) {
             delete options.linkPreview;
-            const link &#x3D; findLink(content);
+            const link = findLink(content);
             if (link) {
-                let preview &#x3D; await window
-                    .require(&#x27;WAWebLinkPreviewChatAction&#x27;)
+                let preview = await window
+                    .require('WAWebLinkPreviewChatAction')
                     .getLinkPreview(link);
-                if (preview &amp;amp;&amp;amp; preview.data) {
-                    preview &#x3D; preview.data;
-                    preview.preview &#x3D; true;
-                    preview.subtype &#x3D; &#x27;url&#x27;;
-                    options &#x3D; { ...options, ...preview };
+                if (preview &amp;&amp; preview.data) {
+                    preview = preview.data;
+                    preview.preview = true;
+                    preview.subtype = 'url';
+                    options = { ...options, ...preview };
                 }
             }
         }
 
-        let buttonOptions &#x3D; {};
+        let buttonOptions = {};
         if (options.buttons) {
             let caption;
-            if (options.buttons.type &#x3D;&#x3D;&#x3D; &#x27;chat&#x27;) {
-                content &#x3D; options.buttons.body;
-                caption &#x3D; content;
+            if (options.buttons.type === 'chat') {
+                content = options.buttons.body;
+                caption = content;
             } else {
-                caption &#x3D; options.caption ? options.caption : &#x27; &#x27;; // Caption can&#x27;t be empty
+                caption = options.caption ? options.caption : ' '; // Caption can't be empty
             }
-            buttonOptions &#x3D; {
+            buttonOptions = {
                 productHeaderImageRejected: false,
                 isFromTemplate: false,
                 isDynamicReplyButtonsMsg: true,
@@ -411,16 +406,16 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
             delete options.buttons;
         }
 
-        let listOptions &#x3D; {};
+        let listOptions = {};
         if (options.list) {
             if (
-                window.require(&#x27;WAWebConnModel&#x27;).Conn.platform &#x3D;&#x3D;&#x3D; &#x27;smba&#x27; ||
-                window.require(&#x27;WAWebConnModel&#x27;).Conn.platform &#x3D;&#x3D;&#x3D; &#x27;smbi&#x27;
+                window.require('WAWebConnModel').Conn.platform === 'smba' ||
+                window.require('WAWebConnModel').Conn.platform === 'smbi'
             ) {
-                throw &quot;[LT01] Whatsapp business can&#x27;t send this yet&quot;;
+                throw "[LT01] Whatsapp business can't send this yet";
             }
-            listOptions &#x3D; {
-                type: &#x27;list&#x27;,
+            listOptions = {
+                type: 'list',
                 footer: options.list.footer,
                 list: {
                     ...options.list,
@@ -432,63 +427,63 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
             delete listOptions.list.footer;
         }
 
-        const botOptions &#x3D; {};
+        const botOptions = {};
         if (options.invokedBotWid) {
-            botOptions.messageSecret &#x3D; window.crypto.getRandomValues(
+            botOptions.messageSecret = window.crypto.getRandomValues(
                 new Uint8Array(32),
             );
-            botOptions.botMessageSecret &#x3D; await window
-                .require(&#x27;WAWebBotMessageSecret&#x27;)
+            botOptions.botMessageSecret = await window
+                .require('WAWebBotMessageSecret')
                 .genBotMsgSecretFromMsgSecret(botOptions.messageSecret);
-            botOptions.invokedBotWid &#x3D; window
-                .require(&#x27;WAWebWidFactory&#x27;)
+            botOptions.invokedBotWid = window
+                .require('WAWebWidFactory')
                 .createWid(options.invokedBotWid);
-            botOptions.botPersonaId &#x3D; window
-                .require(&#x27;WAWebBotProfileCollection&#x27;)
+            botOptions.botPersonaId = window
+                .require('WAWebBotProfileCollection')
                 .BotProfileCollection.get(options.invokedBotWid).personaId;
             delete options.invokedBotWid;
         }
-        const { getMaybeMeLidUser, getMaybeMePnUser } &#x3D; window.require(
-            &#x27;WAWebUserPrefsMeUser&#x27;,
+        const { getMaybeMeLidUser, getMaybeMePnUser } = window.require(
+            'WAWebUserPrefsMeUser',
         );
-        const lidUser &#x3D; getMaybeMeLidUser();
-        const meUser &#x3D; getMaybeMePnUser();
-        const newId &#x3D; await window.require(&#x27;WAWebMsgKey&#x27;).newId();
-        let from &#x3D; chat.id.isLid() ? lidUser : meUser;
+        const lidUser = getMaybeMeLidUser();
+        const meUser = getMaybeMePnUser();
+        const newId = await window.require('WAWebMsgKey').newId();
+        let from = chat.id.isLid() ? lidUser : meUser;
         let participant;
 
-        if (typeof chat.id?.isGroup &#x3D;&#x3D;&#x3D; &#x27;function&#x27; &amp;amp;&amp;amp; chat.id.isGroup()) {
-            from &#x3D;
-                chat.groupMetadata &amp;amp;&amp;amp; chat.groupMetadata.isLidAddressingMode
+        if (typeof chat.id?.isGroup === 'function' &amp;&amp; chat.id.isGroup()) {
+            from =
+                chat.groupMetadata &amp;&amp; chat.groupMetadata.isLidAddressingMode
                     ? lidUser
                     : meUser;
-            participant &#x3D; window
-                .require(&#x27;WAWebWidFactory&#x27;)
+            participant = window
+                .require('WAWebWidFactory')
                 .asUserWidOrThrow(from);
         }
 
-        if (typeof chat.id?.isStatus &#x3D;&#x3D;&#x3D; &#x27;function&#x27; &amp;amp;&amp;amp; chat.id.isStatus()) {
-            participant &#x3D; window
-                .require(&#x27;WAWebWidFactory&#x27;)
+        if (typeof chat.id?.isStatus === 'function' &amp;&amp; chat.id.isStatus()) {
+            participant = window
+                .require('WAWebWidFactory')
                 .asUserWidOrThrow(from);
         }
 
-        const newMsgKey &#x3D; new (window.require(&#x27;WAWebMsgKey&#x27;))({
+        const newMsgKey = new (window.require('WAWebMsgKey'))({
             from: from,
             to: chat.id,
             id: newId,
             participant: participant,
-            selfDir: &#x27;out&#x27;,
+            selfDir: 'out',
         });
 
-        const extraOptions &#x3D; options.extraOptions || {};
+        const extraOptions = options.extraOptions || {};
         delete options.extraOptions;
 
-        const ephemeralFields &#x3D; window
-            .require(&#x27;WAWebGetEphemeralFieldsMsgActionsUtils&#x27;)
+        const ephemeralFields = window
+            .require('WAWebGetEphemeralFieldsMsgActionsUtils')
             .getEphemeralFields(chat);
 
-        const message &#x3D; {
+        const message = {
             ...options,
             id: newMsgKey,
             ack: 0,
@@ -496,10 +491,10 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
             from: from,
             to: chat.id,
             local: true,
-            self: &#x27;out&#x27;,
+            self: 'out',
             t: parseInt(new Date().getTime() / 1000),
             isNewMsg: true,
-            type: &#x27;chat&#x27;,
+            type: 'chat',
             ...ephemeralFields,
             ...mediaOptions,
             ...(mediaOptions.toJSON ? mediaOptions.toJSON() : {}),
@@ -514,41 +509,41 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
             ...extraOptions,
         };
 
-        // MediaData is a model whose private __x_id field collides with Msg&#x27;s
+        // MediaData is a model whose private __x_id field collides with Msg's
         // internal id field when its enumerable properties are spread above,
         // breaking getValidatedSender() during Msg initialization.
         if (message.__x_id) {
             delete message.__x_id;
         }
-        // Bot&#x27;s won&#x27;t reply if canonicalUrl is set (linking)
+        // Bot's won't reply if canonicalUrl is set (linking)
         if (botOptions) {
             delete message.canonicalUrl;
         }
 
         if (isChannel) {
-            const msg &#x3D; new (window.require(&#x27;WAWebCollections&#x27;).Msg.modelClass)(
+            const msg = new (window.require('WAWebCollections').Msg.modelClass)(
                 message,
             );
-            const msgDataFromMsgModel &#x3D; window
-                .require(&#x27;WAWebMsgDataFromModel&#x27;)
+            const msgDataFromMsgModel = window
+                .require('WAWebMsgDataFromModel')
                 .msgDataFromMsgModel(msg);
-            const isMedia &#x3D; Object.keys(mediaOptions).length &gt; 0;
+            const isMedia = Object.keys(mediaOptions).length > 0;
             await window
-                .require(&#x27;WAWebNewsletterUpdateMsgsRecordsJob&#x27;)
+                .require('WAWebNewsletterUpdateMsgsRecordsJob')
                 .addNewsletterMsgsRecords([msgDataFromMsgModel]);
             chat.msgs.add(msg);
-            chat.t &#x3D; msg.t;
+            chat.t = msg.t;
 
-            const sendChannelMsgResponse &#x3D; await window
-                .require(&#x27;WAWebNewsletterSendMessageJob&#x27;)
+            const sendChannelMsgResponse = await window
+                .require('WAWebNewsletterSendMessageJob')
                 .sendNewsletterMessageJob({
                     msg: msg,
                     type:
-                        message.type &#x3D;&#x3D;&#x3D; &#x27;chat&#x27;
-                            ? &#x27;text&#x27;
+                        message.type === 'chat'
+                            ? 'text'
                             : isMedia
-                              ? &#x27;media&#x27;
-                              : &#x27;pollCreation&#x27;,
+                              ? 'media'
+                              : 'pollCreation',
                     newsletterJid: chat.id.toJid(),
                     ...(isMedia
                         ? {
@@ -561,22 +556,22 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
                 });
 
             if (sendChannelMsgResponse.success) {
-                msg.t &#x3D; sendChannelMsgResponse.ack.t;
-                msg.serverId &#x3D; sendChannelMsgResponse.serverId;
+                msg.t = sendChannelMsgResponse.ack.t;
+                msg.serverId = sendChannelMsgResponse.serverId;
             }
             msg.updateAck(1, true);
             await window
-                .require(&#x27;WAWebNewsletterUpdateMsgsRecordsJob&#x27;)
+                .require('WAWebNewsletterUpdateMsgsRecordsJob')
                 .updateNewsletterMsgRecord(msg);
             return msg;
         }
 
         if (isStatus) {
-            const { backgroundColor, fontStyle } &#x3D; extraOptions;
-            const isMedia &#x3D; Object.keys(mediaOptions).length &gt; 0;
-            const mediaUpdate &#x3D; (data) &#x3D;&gt;
-                window.require(&#x27;WAWebMediaUpdateMsg&#x27;)(data, mediaOptions);
-            const msg &#x3D; new (window.require(&#x27;WAWebCollections&#x27;).Msg.modelClass)(
+            const { backgroundColor, fontStyle } = extraOptions;
+            const isMedia = Object.keys(mediaOptions).length > 0;
+            const mediaUpdate = (data) =>
+                window.require('WAWebMediaUpdateMsg')(data, mediaOptions);
+            const msg = new (window.require('WAWebCollections').Msg.modelClass)(
                 {
                     ...message,
                     author: participant ? participant : null,
@@ -584,142 +579,142 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
                         new Uint8Array(32),
                     ),
                     cannotBeRanked: window
-                        .require(&#x27;WAWebStatusGatingUtils&#x27;)
+                        .require('WAWebStatusGatingUtils')
                         .canCheckStatusRankingPosterGating(),
                 },
             );
 
             // for text only
-            const statusOptions &#x3D; {
+            const statusOptions = {
                 color:
-                    (backgroundColor &amp;amp;&amp;amp;
+                    (backgroundColor &amp;&amp;
                         window.WWebJS.assertColor(backgroundColor)) ||
                     0xff7acca5,
-                font: (fontStyle &gt;&#x3D; 0 &amp;amp;&amp;amp; fontStyle &amp;lt;&#x3D; 7 &amp;amp;&amp;amp; fontStyle) || 0,
+                font: (fontStyle >= 0 &amp;&amp; fontStyle &lt;= 7 &amp;&amp; fontStyle) || 0,
                 text: msg.body,
             };
 
             await window
-                .require(&#x27;WAWebSendStatusMsgAction&#x27;)
+                .require('WAWebSendStatusMsgAction')
                 [
                     isMedia
-                        ? &#x27;sendStatusMediaMsgAction&#x27;
-                        : &#x27;sendStatusTextMsgAction&#x27;
+                        ? 'sendStatusMediaMsgAction'
+                        : 'sendStatusTextMsgAction'
                 ](...(isMedia ? [msg, mediaUpdate] : [statusOptions]));
 
             return msg;
         }
 
-        const [msgPromise, sendMsgResultPromise] &#x3D; window
-            .require(&#x27;WAWebSendMsgChatAction&#x27;)
+        const [msgPromise, sendMsgResultPromise] = window
+            .require('WAWebSendMsgChatAction')
             .addAndSendMsgToChat(chat, message);
         await msgPromise;
 
         if (options.waitUntilMsgSent) await sendMsgResultPromise;
 
         return window
-            .require(&#x27;WAWebCollections&#x27;)
+            .require('WAWebCollections')
             .Msg.get(newMsgKey._serialized || newMsgKey.$1);
     };
 
-    window.WWebJS.editMessage &#x3D; async (msg, content, options &#x3D; {}) &#x3D;&gt; {
-        const extraOptions &#x3D; options.extraOptions || {};
+    window.WWebJS.editMessage = async (msg, content, options = {}) => {
+        const extraOptions = options.extraOptions || {};
         delete options.extraOptions;
 
         if (options.mentionedJidList) {
-            options.mentionedJidList &#x3D; options.mentionedJidList.map((id) &#x3D;&gt;
-                window.require(&#x27;WAWebWidFactory&#x27;).createWid(id),
+            options.mentionedJidList = options.mentionedJidList.map((id) =>
+                window.require('WAWebWidFactory').createWid(id),
             );
-            options.mentionedJidList &#x3D; options.mentionedJidList.filter(Boolean);
+            options.mentionedJidList = options.mentionedJidList.filter(Boolean);
         }
 
         if (options.groupMentions) {
-            options.groupMentions &#x3D; options.groupMentions.map((e) &#x3D;&gt; ({
+            options.groupMentions = options.groupMentions.map((e) => ({
                 groupSubject: e.subject,
-                groupJid: window.require(&#x27;WAWebWidFactory&#x27;).createWid(e.id),
+                groupJid: window.require('WAWebWidFactory').createWid(e.id),
             }));
         }
 
         if (options.linkPreview) {
-            const { findLink } &#x3D; window.require(&#x27;WALinkify&#x27;);
+            const { findLink } = window.require('WALinkify');
             delete options.linkPreview;
-            const link &#x3D; findLink(content);
+            const link = findLink(content);
             if (link) {
-                const preview &#x3D; await window
-                    .require(&#x27;WAWebLinkPreviewChatAction&#x27;)
+                const preview = await window
+                    .require('WAWebLinkPreviewChatAction')
                     .getLinkPreview(link);
-                preview.preview &#x3D; true;
-                preview.subtype &#x3D; &#x27;url&#x27;;
-                options &#x3D; { ...options, ...preview };
+                preview.preview = true;
+                preview.subtype = 'url';
+                options = { ...options, ...preview };
             }
         }
 
-        const internalOptions &#x3D; {
+        const internalOptions = {
             ...options,
             ...extraOptions,
         };
 
         await window
-            .require(&#x27;WAWebSendMessageEditAction&#x27;)
+            .require('WAWebSendMessageEditAction')
             .sendMessageEdit(msg, content, internalOptions);
         return window
-            .require(&#x27;WAWebCollections&#x27;)
+            .require('WAWebCollections')
             .Msg.get(msg.id._serialized || msg.id.$1);
     };
 
-    window.WWebJS.toStickerData &#x3D; async (mediaInfo) &#x3D;&gt; {
-        if (mediaInfo.mimetype &#x3D;&#x3D; &#x27;image/webp&#x27;) return mediaInfo;
+    window.WWebJS.toStickerData = async (mediaInfo) => {
+        if (mediaInfo.mimetype == 'image/webp') return mediaInfo;
 
-        const file &#x3D; window.WWebJS.mediaInfoToFile(mediaInfo);
-        const webpSticker &#x3D; await window
-            .require(&#x27;WAWebImageUtils&#x27;)
+        const file = window.WWebJS.mediaInfoToFile(mediaInfo);
+        const webpSticker = await window
+            .require('WAWebImageUtils')
             .toWebpSticker(file);
-        const webpBuffer &#x3D; await webpSticker.arrayBuffer();
-        const data &#x3D; window.WWebJS.arrayBufferToBase64(webpBuffer);
+        const webpBuffer = await webpSticker.arrayBuffer();
+        const data = window.WWebJS.arrayBufferToBase64(webpBuffer);
 
         return {
-            mimetype: &#x27;image/webp&#x27;,
+            mimetype: 'image/webp',
             data,
         };
     };
 
-    window.WWebJS.processStickerData &#x3D; async (mediaInfo) &#x3D;&gt; {
-        if (mediaInfo.mimetype !&#x3D;&#x3D; &#x27;image/webp&#x27;)
-            throw new Error(&#x27;Invalid media type&#x27;);
+    window.WWebJS.processStickerData = async (mediaInfo) => {
+        if (mediaInfo.mimetype !== 'image/webp')
+            throw new Error('Invalid media type');
 
-        const file &#x3D; window.WWebJS.mediaInfoToFile(mediaInfo);
-        let filehash &#x3D; await window.WWebJS.getFileHash(file);
-        let mediaKey &#x3D; await window.WWebJS.generateHash(32);
+        const file = window.WWebJS.mediaInfoToFile(mediaInfo);
+        let filehash = await window.WWebJS.getFileHash(file);
+        let mediaKey = await window.WWebJS.generateHash(32);
 
-        const controller &#x3D; new AbortController();
-        const uploadedInfo &#x3D; await window
-            .require(&#x27;WAWebUploadManager&#x27;)
+        const controller = new AbortController();
+        const uploadedInfo = await window
+            .require('WAWebUploadManager')
             .encryptAndUpload({
                 blob: file,
-                type: &#x27;sticker&#x27;,
+                type: 'sticker',
                 signal: controller.signal,
                 mediaKey,
                 uploadQpl: window
-                    .require(&#x27;WAWebStartMediaUploadQpl&#x27;)
+                    .require('WAWebStartMediaUploadQpl')
                     .startMediaUploadQpl({
-                        entryPoint: &#x27;MediaUpload&#x27;,
+                        entryPoint: 'MediaUpload',
                     }),
             });
 
-        const stickerInfo &#x3D; {
+        const stickerInfo = {
             ...uploadedInfo,
             clientUrl: uploadedInfo.url,
             deprecatedMms3Url: uploadedInfo.url,
             uploadhash: uploadedInfo.encFilehash,
             size: file.size,
-            type: &#x27;sticker&#x27;,
+            type: 'sticker',
             filehash,
         };
 
         return stickerInfo;
     };
 
-    window.WWebJS.processMediaData &#x3D; async (
+    window.WWebJS.processMediaData = async (
         mediaInfo,
         {
             forceSticker,
@@ -730,95 +725,95 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
             sendToChannel,
             sendToStatus,
         },
-    ) &#x3D;&gt; {
-        const file &#x3D; window.WWebJS.mediaInfoToFile(mediaInfo);
-        const OpaqueData &#x3D; window.require(&#x27;WAWebMediaOpaqueData&#x27;);
-        const opaqueData &#x3D; await OpaqueData.createFromData(
+    ) => {
+        const file = window.WWebJS.mediaInfoToFile(mediaInfo);
+        const OpaqueData = window.require('WAWebMediaOpaqueData');
+        const opaqueData = await OpaqueData.createFromData(
             file,
             mediaInfo.mimetype,
         );
-        const mediaParams &#x3D; {
+        const mediaParams = {
             asSticker: forceSticker,
             asGif: forceGif,
             isPtt: forceVoice,
             asDocument: forceDocument,
         };
 
-        if (forceMediaHd &amp;amp;&amp;amp; file.type.indexOf(&#x27;image/&#x27;) &#x3D;&#x3D;&#x3D; 0) {
-            mediaParams.maxDimension &#x3D; 2560;
+        if (forceMediaHd &amp;&amp; file.type.indexOf('image/') === 0) {
+            mediaParams.maxDimension = 2560;
         }
 
-        const mediaPrep &#x3D; window
-            .require(&#x27;WAWebPrepRawMedia&#x27;)
+        const mediaPrep = window
+            .require('WAWebPrepRawMedia')
             .prepRawMedia(opaqueData, mediaParams);
-        const mediaData &#x3D; await mediaPrep.waitForPrep();
-        const mediaObject &#x3D; window
-            .require(&#x27;WAWebMediaStorage&#x27;)
+        const mediaData = await mediaPrep.waitForPrep();
+        const mediaObject = window
+            .require('WAWebMediaStorage')
             .getOrCreateMediaObject(mediaData.filehash);
-        const mediaType &#x3D; window.require(&#x27;WAWebMmsMediaTypes&#x27;).msgToMediaType({
+        const mediaType = window.require('WAWebMmsMediaTypes').msgToMediaType({
             type: mediaData.type,
             isGif: mediaData.isGif,
             isNewsletter: sendToChannel,
         });
 
         if (!mediaData.filehash) {
-            throw new Error(&#x27;media-fault: sendToChat filehash undefined&#x27;);
+            throw new Error('media-fault: sendToChat filehash undefined');
         }
 
         if (
-            (forceVoice &amp;amp;&amp;amp; mediaData.type &#x3D;&#x3D;&#x3D; &#x27;ptt&#x27;) ||
-            (sendToStatus &amp;amp;&amp;amp; mediaData.type &#x3D;&#x3D;&#x3D; &#x27;audio&#x27;)
+            (forceVoice &amp;&amp; mediaData.type === 'ptt') ||
+            (sendToStatus &amp;&amp; mediaData.type === 'audio')
         ) {
-            const waveform &#x3D; mediaObject.contentInfo.waveform;
-            mediaData.waveform &#x3D;
+            const waveform = mediaObject.contentInfo.waveform;
+            mediaData.waveform =
                 waveform || (await window.WWebJS.generateWaveform(file));
         }
 
         if (!(mediaData.mediaBlob instanceof OpaqueData)) {
-            mediaData.mediaBlob &#x3D; await OpaqueData.createFromData(
+            mediaData.mediaBlob = await OpaqueData.createFromData(
                 mediaData.mediaBlob,
                 mediaData.mediaBlob.type,
             );
         }
 
-        mediaData.renderableUrl &#x3D; mediaData.mediaBlob.url();
+        mediaData.renderableUrl = mediaData.mediaBlob.url();
         mediaObject.consolidate(mediaData.toJSON());
 
         mediaData.mediaBlob.autorelease();
-        const shouldUseMediaCache &#x3D; window
-            .require(&#x27;WAWebMediaDataUtils&#x27;)
+        const shouldUseMediaCache = window
+            .require('WAWebMediaDataUtils')
             .shouldUseMediaCache(
-                window.require(&#x27;WAWebMmsMediaTypes&#x27;).castToV4(mediaObject.type),
+                window.require('WAWebMmsMediaTypes').castToV4(mediaObject.type),
             );
-        if (shouldUseMediaCache &amp;amp;&amp;amp; mediaData.mediaBlob instanceof OpaqueData) {
-            const formData &#x3D; mediaData.mediaBlob.formData();
+        if (shouldUseMediaCache &amp;&amp; mediaData.mediaBlob instanceof OpaqueData) {
+            const formData = mediaData.mediaBlob.formData();
             window
-                .require(&#x27;WAWebMediaInMemoryBlobCache&#x27;)
+                .require('WAWebMediaInMemoryBlobCache')
                 .InMemoryMediaBlobCache.put(mediaObject.filehash, formData);
         }
 
-        const dataToUpload &#x3D; {
+        const dataToUpload = {
             mimetype: mediaData.mimetype,
             mediaObject,
             mediaType,
             ...(sendToChannel
                 ? {
-                      calculateToken: window.require(&#x27;WAMediaCalculateFilehash&#x27;)
+                      calculateToken: window.require('WAMediaCalculateFilehash')
                           .getRandomFilehash,
                   }
                 : {}),
         };
 
-        const { uploadMedia, uploadUnencryptedMedia } &#x3D; window.require(
-            &#x27;WAWebMediaMmsV4Upload&#x27;,
+        const { uploadMedia, uploadUnencryptedMedia } = window.require(
+            'WAWebMediaMmsV4Upload',
         );
-        const uploadedMedia &#x3D; !sendToChannel
+        const uploadedMedia = !sendToChannel
             ? await uploadMedia(dataToUpload)
             : await uploadUnencryptedMedia(dataToUpload);
 
-        const mediaEntry &#x3D; uploadedMedia.mediaEntry;
+        const mediaEntry = uploadedMedia.mediaEntry;
         if (!mediaEntry) {
-            throw new Error(&#x27;upload failed: media entry was not created&#x27;);
+            throw new Error('upload failed: media entry was not created');
         }
 
         mediaData.set({
@@ -839,44 +834,44 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         return mediaData;
     };
 
-    window.WWebJS.getMessageModel &#x3D; (message) &#x3D;&gt; {
-        const msg &#x3D; message.serialize();
+    window.WWebJS.getMessageModel = (message) => {
+        const msg = message.serialize();
 
-        const { findLinks } &#x3D; window.require(&#x27;WALinkify&#x27;);
+        const { findLinks } = window.require('WALinkify');
 
-        msg.isEphemeral &#x3D; message.isEphemeral;
-        msg.isStatusV3 &#x3D; message.isStatusV3;
-        msg.links &#x3D; findLinks(
+        msg.isEphemeral = message.isEphemeral;
+        msg.isStatusV3 = message.isStatusV3;
+        msg.links = findLinks(
             message.mediaObject ? message.caption : message.body,
-        ).map((link) &#x3D;&gt; ({
+        ).map((link) => ({
             link: link.href,
             isSuspicious: Boolean(
-                link.suspiciousCharacters &amp;amp;&amp;amp; link.suspiciousCharacters.size,
+                link.suspiciousCharacters &amp;&amp; link.suspiciousCharacters.size,
             ),
         }));
 
         if (msg.buttons) {
-            msg.buttons &#x3D; msg.buttons.serialize();
+            msg.buttons = msg.buttons.serialize();
         }
         if (msg.dynamicReplyButtons) {
-            msg.dynamicReplyButtons &#x3D; JSON.parse(
+            msg.dynamicReplyButtons = JSON.parse(
                 JSON.stringify(msg.dynamicReplyButtons),
             );
         }
         if (msg.replyButtons) {
-            msg.replyButtons &#x3D; JSON.parse(JSON.stringify(msg.replyButtons));
+            msg.replyButtons = JSON.parse(JSON.stringify(msg.replyButtons));
         }
 
-        if (typeof msg.id.remote &#x3D;&#x3D;&#x3D; &#x27;object&#x27;) {
-            msg.id &#x3D; Object.assign({}, msg.id, {
+        if (typeof msg.id.remote === 'object') {
+            msg.id = Object.assign({}, msg.id, {
                 remote: msg.id.remote._serialized || msg.id.remote.$1,
             });
         }
 
         // WhatsApp Web changed _serialized to $1 in message IDs (2026-07 update).
         // Normalize here so all downstream Node.js code can keep using _serialized.
-        if (msg.id &amp;amp;&amp;amp; msg.id._serialized &#x3D;&#x3D; null &amp;amp;&amp;amp; msg.id.$1 !&#x3D; null) {
-            msg.id &#x3D; Object.assign({}, msg.id, { _serialized: msg.id.$1 });
+        if (msg.id &amp;&amp; msg.id._serialized == null &amp;&amp; msg.id.$1 != null) {
+            msg.id = Object.assign({}, msg.id, { _serialized: msg.id.$1 });
         }
 
         delete msg.pendingAckUpdate;
@@ -884,51 +879,51 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         return msg;
     };
 
-    window.WWebJS.getChat &#x3D; async (chatId, { getAsModel &#x3D; true } &#x3D; {}) &#x3D;&gt; {
-        const isChannel &#x3D; /@\w*newsletter\b/.test(chatId);
-        const chatWid &#x3D; window.require(&#x27;WAWebWidFactory&#x27;).createWid(chatId);
+    window.WWebJS.getChat = async (chatId, { getAsModel = true } = {}) => {
+        const isChannel = /@\w*newsletter\b/.test(chatId);
+        const chatWid = window.require('WAWebWidFactory').createWid(chatId);
         let chat;
 
         if (isChannel) {
             try {
-                chat &#x3D; window
-                    .require(&#x27;WAWebCollections&#x27;)
+                chat = window
+                    .require('WAWebCollections')
                     .WAWebNewsletterCollection.get(chatId);
                 if (!chat) {
                     await window
-                        .require(&#x27;WAWebLoadNewsletterPreviewChatAction&#x27;)
+                        .require('WAWebLoadNewsletterPreviewChatAction')
                         .loadNewsletterPreviewChat(chatId);
-                    chat &#x3D; await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                    chat = await window
+                        .require('WAWebCollections')
                         .WAWebNewsletterCollection.find(chatWid);
                 }
             } catch (ignoredError) {
-                chat &#x3D; null;
+                chat = null;
             }
         } else {
-            chat &#x3D;
-                window.require(&#x27;WAWebCollections&#x27;).Chat.get(chatWid) ||
+            chat =
+                window.require('WAWebCollections').Chat.get(chatWid) ||
                 (
                     await window
-                        .require(&#x27;WAWebFindChatAction&#x27;)
+                        .require('WAWebFindChatAction')
                         .findOrCreateLatestChat(chatWid)
                 )?.chat;
         }
 
-        return getAsModel &amp;amp;&amp;amp; chat
+        return getAsModel &amp;&amp; chat
             ? await window.WWebJS.getChatModel(chat, { isChannel: isChannel })
             : chat;
     };
 
-    window.WWebJS.getChannelMetadata &#x3D; async (inviteCode) &#x3D;&gt; {
-        const role &#x3D; window
-            .require(&#x27;WAWebNewsletterModelUtils&#x27;)
+    window.WWebJS.getChannelMetadata = async (inviteCode) => {
+        const role = window
+            .require('WAWebNewsletterModelUtils')
             .getRoleByIdentifier(inviteCode);
-        const response &#x3D; await window
-            .require(&#x27;WAWebNewsletterMetadataQueryJob&#x27;)
+        const response = await window
+            .require('WAWebNewsletterMetadataQueryJob')
             .queryNewsletterMetadataByInviteCode(inviteCode, role);
 
-        const picUrl &#x3D;
+        const picUrl =
             response.newsletterPictureMetadataMixin?.picture[0]
                 ?.queryPictureDirectPathOrEmptyResponseMixinGroup.value
                 .directPath;
@@ -950,97 +945,97 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
                     response.newsletterDescriptionMetadataMixin
                         .descriptionQueryDescriptionResponseMixin.updateTime,
             },
-            inviteLink: &#x60;https://whatsapp.com/channel/${response.newsletterInviteLinkMetadataMixin.inviteCode}&#x60;,
+            inviteLink: `https://whatsapp.com/channel/${response.newsletterInviteLinkMetadataMixin.inviteCode}`,
             membershipType: role,
             stateType: response.newsletterStateMetadataMixin.stateType,
-            pictureUrl: picUrl ? &#x60;https://pps.whatsapp.net${picUrl}&#x60; : null,
+            pictureUrl: picUrl ? `https://pps.whatsapp.net${picUrl}` : null,
             subscribersCount:
                 response.newsletterSubscribersMetadataMixin.subscribersCount,
             isVerified:
                 response.newsletterVerificationMetadataMixin
-                    .verificationState &#x3D;&#x3D;&#x3D; &#x27;verified&#x27;,
+                    .verificationState === 'verified',
         };
     };
 
-    window.WWebJS.getChats &#x3D; async () &#x3D;&gt; {
-        const chats &#x3D; window.require(&#x27;WAWebCollections&#x27;).Chat.getModelsArray();
-        const chatPromises &#x3D; chats.map((chat) &#x3D;&gt;
+    window.WWebJS.getChats = async () => {
+        const chats = window.require('WAWebCollections').Chat.getModelsArray();
+        const chatPromises = chats.map((chat) =>
             window.WWebJS.getChatModel(chat),
         );
         return await Promise.all(chatPromises);
     };
 
-    window.WWebJS.getChannels &#x3D; async () &#x3D;&gt; {
-        const channels &#x3D; window
-            .require(&#x27;WAWebCollections&#x27;)
+    window.WWebJS.getChannels = async () => {
+        const channels = window
+            .require('WAWebCollections')
             .WAWebNewsletterCollection.getModelsArray();
-        const channelPromises &#x3D; channels?.map((channel) &#x3D;&gt;
+        const channelPromises = channels?.map((channel) =>
             window.WWebJS.getChatModel(channel, { isChannel: true }),
         );
         return await Promise.all(channelPromises);
     };
 
-    window.WWebJS.getChatModel &#x3D; async (chat, { isChannel &#x3D; false } &#x3D; {}) &#x3D;&gt; {
+    window.WWebJS.getChatModel = async (chat, { isChannel = false } = {}) => {
         if (!chat) return null;
 
-        const model &#x3D; chat.serialize();
-        model.isGroup &#x3D; false;
-        model.isMuted &#x3D; chat.mute?.expiration !&#x3D;&#x3D; 0;
+        const model = chat.serialize();
+        model.isGroup = false;
+        model.isMuted = chat.mute?.expiration !== 0;
         if (isChannel) {
-            model.isChannel &#x3D; window
-                .require(&#x27;WAWebChatGetters&#x27;)
+            model.isChannel = window
+                .require('WAWebChatGetters')
                 .getIsNewsletter(chat);
         } else {
-            model.formattedTitle &#x3D; chat.formattedTitle;
+            model.formattedTitle = chat.formattedTitle;
         }
 
         if (chat.groupMetadata) {
-            model.isGroup &#x3D; true;
-            const chatWid &#x3D; window
-                .require(&#x27;WAWebWidFactory&#x27;)
+            model.isGroup = true;
+            const chatWid = window
+                .require('WAWebWidFactory')
                 .createWid(chat.id._serialized || chat.id.$1);
-            const groupMetadata &#x3D;
-                window.require(&#x27;WAWebCollections&#x27;).GroupMetadata ||
-                window.require(&#x27;WAWebCollections&#x27;).WAWebGroupMetadataCollection;
+            const groupMetadata =
+                window.require('WAWebCollections').GroupMetadata ||
+                window.require('WAWebCollections').WAWebGroupMetadataCollection;
             await groupMetadata.update(chatWid);
-            const { toPn } &#x3D; window.require(&#x27;WAWebLidMigrationUtils&#x27;);
-            const serializedMetadata &#x3D; chat.groupMetadata.serialize();
+            const { toPn } = window.require('WAWebLidMigrationUtils');
+            const serializedMetadata = chat.groupMetadata.serialize();
             for (const p of serializedMetadata.participants || []) {
-                p.id &#x3D; toPn(p.id) ?? p.id;
+                p.id = toPn(p.id) ?? p.id;
             }
-            model.groupMetadata &#x3D; serializedMetadata;
-            model.isReadOnly &#x3D; chat.groupMetadata.announce;
+            model.groupMetadata = serializedMetadata;
+            model.isReadOnly = chat.groupMetadata.announce;
         }
 
         if (chat.newsletterMetadata) {
-            const newsletterMetadata &#x3D;
-                window.require(&#x27;WAWebCollections&#x27;)
+            const newsletterMetadata =
+                window.require('WAWebCollections')
                     .NewsletterMetadataCollection ||
-                window.require(&#x27;WAWebCollections&#x27;)
+                window.require('WAWebCollections')
                     .WAWebNewsletterMetadataCollection;
             await newsletterMetadata.update(chat.id);
-            model.channelMetadata &#x3D; chat.newsletterMetadata.serialize();
-            model.channelMetadata.createdAtTs &#x3D;
+            model.channelMetadata = chat.newsletterMetadata.serialize();
+            model.channelMetadata.createdAtTs =
                 chat.newsletterMetadata.creationTime;
         }
 
-        model.lastMessage &#x3D; null;
-        if (model.msgs &amp;amp;&amp;amp; model.msgs.length) {
-            const _lastReceivedKeyId &#x3D; chat.lastReceivedKey
+        model.lastMessage = null;
+        if (model.msgs &amp;&amp; model.msgs.length) {
+            const _lastReceivedKeyId = chat.lastReceivedKey
                 ? chat.lastReceivedKey._serialized || chat.lastReceivedKey.$1
                 : null;
-            const lastMessage &#x3D; _lastReceivedKeyId
+            const lastMessage = _lastReceivedKeyId
                 ? window
-                      .require(&#x27;WAWebCollections&#x27;)
+                      .require('WAWebCollections')
                       .Msg.get(_lastReceivedKeyId) ||
                   (
                       await window
-                          .require(&#x27;WAWebCollections&#x27;)
+                          .require('WAWebCollections')
                           .Msg.getMessagesById([_lastReceivedKeyId])
                   )?.messages?.[0]
                 : null;
-            lastMessage &amp;amp;&amp;amp;
-                (model.lastMessage &#x3D;
+            lastMessage &amp;&amp;
+                (model.lastMessage =
                     window.WWebJS.getMessageModel(lastMessage));
         }
 
@@ -1051,100 +1046,100 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         return model;
     };
 
-    window.WWebJS.getContactModel &#x3D; (contact) &#x3D;&gt; {
-        let res &#x3D; contact.serialize();
+    window.WWebJS.getContactModel = (contact) => {
+        let res = contact.serialize();
 
-        const wid &#x3D; window
-            .require(&#x27;WAWebWidFactory&#x27;)
+        const wid = window
+            .require('WAWebWidFactory')
             .createWidFromWidLike(contact.id);
-        if (wid.isLid() &amp;amp;&amp;amp; contact.phoneNumber) {
-            res.id &#x3D; contact.phoneNumber;
+        if (wid.isLid() &amp;&amp; contact.phoneNumber) {
+            res.id = contact.phoneNumber;
         }
 
-        res.isBusiness &#x3D;
-            contact.isBusiness &#x3D;&#x3D;&#x3D; undefined ? false : contact.isBusiness;
+        res.isBusiness =
+            contact.isBusiness === undefined ? false : contact.isBusiness;
 
         if (contact.businessProfile) {
-            res.businessProfile &#x3D; contact.businessProfile.serialize();
+            res.businessProfile = contact.businessProfile.serialize();
         }
 
-        res.isBlocked &#x3D; contact.isContactBlocked;
+        res.isBlocked = contact.isContactBlocked;
         if (!res.isBlocked) {
-            const alt &#x3D; window
-                .require(&#x27;WAWebApiContact&#x27;)
+            const alt = window
+                .require('WAWebApiContact')
                 .getAlternateUserWid(wid);
             if (alt) {
-                res.isBlocked &#x3D; !!window
-                    .require(&#x27;WAWebCollections&#x27;)
+                res.isBlocked = !!window
+                    .require('WAWebCollections')
                     .Blocklist.get(alt);
             }
         }
 
-        const ContactMethods &#x3D; window.require(&#x27;WAWebContactGetters&#x27;);
-        res.isMe &#x3D; ContactMethods.getIsMe(contact);
-        res.isUser &#x3D; ContactMethods.getIsUser(contact);
-        res.isGroup &#x3D; ContactMethods.getIsGroup(contact);
-        res.isWAContact &#x3D; ContactMethods.getIsWAContact(contact);
-        res.userid &#x3D; ContactMethods.getUserid(contact);
-        res.verifiedName &#x3D; ContactMethods.getVerifiedName(contact);
-        res.verifiedLevel &#x3D; ContactMethods.getVerifiedLevel(contact);
-        res.statusMute &#x3D; ContactMethods.getStatusMute(contact);
-        res.name &#x3D; ContactMethods.getName(contact);
-        res.shortName &#x3D; ContactMethods.getShortName(contact);
-        res.pushname &#x3D; ContactMethods.getPushname(contact);
+        const ContactMethods = window.require('WAWebContactGetters');
+        res.isMe = ContactMethods.getIsMe(contact);
+        res.isUser = ContactMethods.getIsUser(contact);
+        res.isGroup = ContactMethods.getIsGroup(contact);
+        res.isWAContact = ContactMethods.getIsWAContact(contact);
+        res.userid = ContactMethods.getUserid(contact);
+        res.verifiedName = ContactMethods.getVerifiedName(contact);
+        res.verifiedLevel = ContactMethods.getVerifiedLevel(contact);
+        res.statusMute = ContactMethods.getStatusMute(contact);
+        res.name = ContactMethods.getName(contact);
+        res.shortName = ContactMethods.getShortName(contact);
+        res.pushname = ContactMethods.getPushname(contact);
 
-        const { getIsMyContact } &#x3D; window.require(
-            &#x27;WAWebFrontendContactGetters&#x27;,
+        const { getIsMyContact } = window.require(
+            'WAWebFrontendContactGetters',
         );
-        res.isMyContact &#x3D; getIsMyContact(contact);
-        res.isEnterprise &#x3D; ContactMethods.getIsEnterprise(contact);
+        res.isMyContact = getIsMyContact(contact);
+        res.isEnterprise = ContactMethods.getIsEnterprise(contact);
 
         return res;
     };
 
-    window.WWebJS.getContact &#x3D; async (contactId) &#x3D;&gt; {
-        const contactWid &#x3D; window
-            .require(&#x27;WAWebWidFactory&#x27;)
+    window.WWebJS.getContact = async (contactId) => {
+        const contactWid = window
+            .require('WAWebWidFactory')
             .createWid(contactId);
-        const contact &#x3D; await window
-            .require(&#x27;WAWebCollections&#x27;)
+        const contact = await window
+            .require('WAWebCollections')
             .Contact.find(contactWid);
         if (contact.isBusiness || contact.isEnterprise) {
-            const bizProfile &#x3D; await window
-                .require(&#x27;WAWebCollections&#x27;)
+            const bizProfile = await window
+                .require('WAWebCollections')
                 .BusinessProfile.find(contactWid);
-            bizProfile.profileOptions &amp;amp;&amp;amp; (contact.businessProfile &#x3D; bizProfile);
+            bizProfile.profileOptions &amp;&amp; (contact.businessProfile = bizProfile);
         }
         return window.WWebJS.getContactModel(contact);
     };
 
-    window.WWebJS.getContacts &#x3D; () &#x3D;&gt; {
-        const contacts &#x3D; window
-            .require(&#x27;WAWebCollections&#x27;)
+    window.WWebJS.getContacts = () => {
+        const contacts = window
+            .require('WAWebCollections')
             .Contact.getModelsArray();
         return Promise.all(
-            contacts.map(async (contact) &#x3D;&gt; {
+            contacts.map(async (contact) => {
                 if (contact.isBusiness || contact.isEnterprise) {
                     await window
-                        .require(&#x27;WAWebCollections&#x27;)
+                        .require('WAWebCollections')
                         .BusinessProfile.find(contact.id)
-                        .catch(() &#x3D;&gt; {});
+                        .catch(() => {});
                 }
                 return window.WWebJS.getContactModel(contact);
             }),
         );
     };
 
-    window.WWebJS.mediaInfoToFile &#x3D; ({ data, mimetype, filename }) &#x3D;&gt; {
-        const binaryData &#x3D; window.atob(data);
+    window.WWebJS.mediaInfoToFile = ({ data, mimetype, filename }) => {
+        const binaryData = window.atob(data);
 
-        const buffer &#x3D; new ArrayBuffer(binaryData.length);
-        const view &#x3D; new Uint8Array(buffer);
-        for (let i &#x3D; 0; i &amp;lt; binaryData.length; i++) {
-            view[i] &#x3D; binaryData.charCodeAt(i);
+        const buffer = new ArrayBuffer(binaryData.length);
+        const view = new Uint8Array(buffer);
+        for (let i = 0; i &lt; binaryData.length; i++) {
+            view[i] = binaryData.charCodeAt(i);
         }
 
-        const blob &#x3D; new Blob([buffer], { type: mimetype });
+        const blob = new Blob([buffer], { type: mimetype });
         return new File([blob], filename, {
             type: mimetype,
             lastModified: Date.now(),
@@ -1155,24 +1150,24 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
      * Resolves the media blob and metadata for a message.
      * Shared by downloadMedia and downloadMediaStream.
      * @param {string} msgId
-     * @returns {Promise&amp;lt;{blob: Blob, mimetype: string, filename: string, filesize: number}|null&gt;}
+     * @returns {Promise&lt;{blob: Blob, mimetype: string, filename: string, filesize: number}|null>}
      */
-    window.WWebJS.resolveMediaBlob &#x3D; async (msgId) &#x3D;&gt; {
-        const { Msg } &#x3D; window.require(&#x27;WAWebCollections&#x27;);
-        const msg &#x3D;
+    window.WWebJS.resolveMediaBlob = async (msgId) => {
+        const { Msg } = window.require('WAWebCollections');
+        const msg =
             Msg.get(msgId) ||
             (await Msg.getMessagesById([msgId]))?.messages?.[0];
 
         if (
             !msg ||
             !msg.mediaData ||
-            msg.mediaData.mediaStage &#x3D;&#x3D;&#x3D; &#x27;REUPLOADING&#x27;
+            msg.mediaData.mediaStage === 'REUPLOADING'
         ) {
             return null;
         }
 
         // Always call internal downloadMedia - never skip based on
-        // mediaStage, because cache eviction can leave stage&#x3D;RESOLVED
+        // mediaStage, because cache eviction can leave stage=RESOLVED
         // with empty InMemoryMediaBlobCache.
         await msg.downloadMedia({
             downloadEvenIfExpensive: true,
@@ -1181,21 +1176,21 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         });
 
         if (
-            msg.mediaData.mediaStage.includes(&#x27;ERROR&#x27;) ||
-            msg.mediaData.mediaStage &#x3D;&#x3D;&#x3D; &#x27;FETCHING&#x27;
+            msg.mediaData.mediaStage.includes('ERROR') ||
+            msg.mediaData.mediaStage === 'FETCHING'
         ) {
             return null;
         }
 
-        const cached &#x3D; window
-            .require(&#x27;WAWebMediaInMemoryBlobCache&#x27;)
+        const cached = window
+            .require('WAWebMediaInMemoryBlobCache')
             .InMemoryMediaBlobCache.get(msg.mediaObject?.filehash);
 
         let blob;
         if (cached) {
-            blob &#x3D; cached;
+            blob = cached;
         } else if (msg.mediaObject?.mediaBlob) {
-            blob &#x3D; msg.mediaObject.mediaBlob.forceToBlob();
+            blob = msg.mediaObject.mediaBlob.forceToBlob();
         }
 
         if (!blob) return null;
@@ -1208,73 +1203,73 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         };
     };
 
-    window.WWebJS.arrayBufferToBase64 &#x3D; (arrayBuffer) &#x3D;&gt; {
-        let binary &#x3D; &#x27;&#x27;;
-        const bytes &#x3D; new Uint8Array(arrayBuffer);
-        const len &#x3D; bytes.byteLength;
-        for (let i &#x3D; 0; i &amp;lt; len; i++) {
-            binary +&#x3D; String.fromCharCode(bytes[i]);
+    window.WWebJS.arrayBufferToBase64 = (arrayBuffer) => {
+        let binary = '';
+        const bytes = new Uint8Array(arrayBuffer);
+        const len = bytes.byteLength;
+        for (let i = 0; i &lt; len; i++) {
+            binary += String.fromCharCode(bytes[i]);
         }
         return window.btoa(binary);
     };
 
-    window.WWebJS.arrayBufferToBase64Async &#x3D; (arrayBuffer) &#x3D;&gt;
-        new Promise((resolve, reject) &#x3D;&gt; {
-            const blob &#x3D; new Blob([arrayBuffer], {
-                type: &#x27;application/octet-stream&#x27;,
+    window.WWebJS.arrayBufferToBase64Async = (arrayBuffer) =>
+        new Promise((resolve, reject) => {
+            const blob = new Blob([arrayBuffer], {
+                type: 'application/octet-stream',
             });
-            const fileReader &#x3D; new FileReader();
-            fileReader.onload &#x3D; () &#x3D;&gt; {
-                const [, data] &#x3D; fileReader.result.split(&#x27;,&#x27;);
+            const fileReader = new FileReader();
+            fileReader.onload = () => {
+                const [, data] = fileReader.result.split(',');
                 resolve(data);
             };
-            fileReader.onerror &#x3D; (e) &#x3D;&gt; reject(e);
+            fileReader.onerror = (e) => reject(e);
             fileReader.readAsDataURL(blob);
         });
 
-    window.WWebJS.getFileHash &#x3D; async (data) &#x3D;&gt; {
-        let buffer &#x3D; await data.arrayBuffer();
-        const hashBuffer &#x3D; await crypto.subtle.digest(&#x27;SHA-256&#x27;, buffer);
+    window.WWebJS.getFileHash = async (data) => {
+        let buffer = await data.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
         return btoa(String.fromCharCode(...new Uint8Array(hashBuffer)));
     };
 
-    window.WWebJS.generateHash &#x3D; async (length) &#x3D;&gt; {
-        var result &#x3D; &#x27;&#x27;;
-        var characters &#x3D;
-            &#x27;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&#x27;;
-        var charactersLength &#x3D; characters.length;
-        for (var i &#x3D; 0; i &amp;lt; length; i++) {
-            result +&#x3D; characters.charAt(
+    window.WWebJS.generateHash = async (length) => {
+        var result = '';
+        var characters =
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        var charactersLength = characters.length;
+        for (var i = 0; i &lt; length; i++) {
+            result += characters.charAt(
                 Math.floor(Math.random() * charactersLength),
             );
         }
         return result;
     };
 
-    window.WWebJS.generateWaveform &#x3D; async (audioFile) &#x3D;&gt; {
+    window.WWebJS.generateWaveform = async (audioFile) => {
         try {
-            const audioData &#x3D; await audioFile.arrayBuffer();
-            const audioContext &#x3D; new AudioContext();
-            const audioBuffer &#x3D; await audioContext.decodeAudioData(audioData);
+            const audioData = await audioFile.arrayBuffer();
+            const audioContext = new AudioContext();
+            const audioBuffer = await audioContext.decodeAudioData(audioData);
 
-            const rawData &#x3D; audioBuffer.getChannelData(0);
-            const samples &#x3D; 64;
-            const blockSize &#x3D; Math.floor(rawData.length / samples);
-            const filteredData &#x3D; [];
-            for (let i &#x3D; 0; i &amp;lt; samples; i++) {
-                const blockStart &#x3D; blockSize * i;
-                let sum &#x3D; 0;
-                for (let j &#x3D; 0; j &amp;lt; blockSize; j++) {
-                    sum &#x3D; sum + Math.abs(rawData[blockStart + j]);
+            const rawData = audioBuffer.getChannelData(0);
+            const samples = 64;
+            const blockSize = Math.floor(rawData.length / samples);
+            const filteredData = [];
+            for (let i = 0; i &lt; samples; i++) {
+                const blockStart = blockSize * i;
+                let sum = 0;
+                for (let j = 0; j &lt; blockSize; j++) {
+                    sum = sum + Math.abs(rawData[blockStart + j]);
                 }
                 filteredData.push(sum / blockSize);
             }
 
-            const multiplier &#x3D; Math.pow(Math.max(...filteredData), -1);
-            const normalizedData &#x3D; filteredData.map((n) &#x3D;&gt; n * multiplier);
+            const multiplier = Math.pow(Math.max(...filteredData), -1);
+            const normalizedData = filteredData.map((n) => n * multiplier);
 
-            const waveform &#x3D; new Uint8Array(
-                normalizedData.map((n) &#x3D;&gt; Math.floor(100 * n)),
+            const waveform = new Uint8Array(
+                normalizedData.map((n) => Math.floor(100 * n)),
             );
 
             return waveform;
@@ -1283,120 +1278,120 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         }
     };
 
-    window.WWebJS.sendClearChat &#x3D; async (chatId) &#x3D;&gt; {
-        let chat &#x3D; await window.WWebJS.getChat(chatId, { getAsModel: false });
-        if (chat !&#x3D;&#x3D; undefined) {
-            await window.require(&#x27;WAWebChatClearBridge&#x27;).sendClear(chat, false);
+    window.WWebJS.sendClearChat = async (chatId) => {
+        let chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
+        if (chat !== undefined) {
+            await window.require('WAWebChatClearBridge').sendClear(chat, false);
             return true;
         }
         return false;
     };
 
-    window.WWebJS.sendDeleteChat &#x3D; async (chatId) &#x3D;&gt; {
-        let chat &#x3D; await window.WWebJS.getChat(chatId, { getAsModel: false });
-        if (chat !&#x3D;&#x3D; undefined) {
-            await window.require(&#x27;WAWebDeleteChatAction&#x27;).sendDelete(chat);
+    window.WWebJS.sendDeleteChat = async (chatId) => {
+        let chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
+        if (chat !== undefined) {
+            await window.require('WAWebDeleteChatAction').sendDelete(chat);
             return true;
         }
         return false;
     };
 
-    window.WWebJS.sendChatstate &#x3D; async (state, chatId) &#x3D;&gt; {
-        chatId &#x3D; window.require(&#x27;WAWebWidFactory&#x27;).createWid(chatId);
+    window.WWebJS.sendChatstate = async (state, chatId) => {
+        chatId = window.require('WAWebWidFactory').createWid(chatId);
 
-        const ChatState &#x3D; window.require(&#x27;WAWebChatStateBridge&#x27;);
+        const ChatState = window.require('WAWebChatStateBridge');
         switch (state) {
-            case &#x27;typing&#x27;:
+            case 'typing':
                 await ChatState.sendChatStateComposing(chatId);
                 break;
-            case &#x27;recording&#x27;:
+            case 'recording':
                 await ChatState.sendChatStateRecording(chatId);
                 break;
-            case &#x27;stop&#x27;:
+            case 'stop':
                 await ChatState.sendChatStatePaused(chatId);
                 break;
             default:
-                throw &#x27;Invalid chatstate&#x27;;
+                throw 'Invalid chatstate';
         }
 
         return true;
     };
 
-    window.WWebJS.getLabelModel &#x3D; (label) &#x3D;&gt; {
-        let res &#x3D; label.serialize();
-        res.hexColor &#x3D; label.hexColor;
+    window.WWebJS.getLabelModel = (label) => {
+        let res = label.serialize();
+        res.hexColor = label.hexColor;
 
         return res;
     };
 
-    window.WWebJS.getLabels &#x3D; () &#x3D;&gt; {
-        const labels &#x3D; window
-            .require(&#x27;WAWebCollections&#x27;)
+    window.WWebJS.getLabels = () => {
+        const labels = window
+            .require('WAWebCollections')
             .Label.getModelsArray();
-        return labels.map((label) &#x3D;&gt; window.WWebJS.getLabelModel(label));
+        return labels.map((label) => window.WWebJS.getLabelModel(label));
     };
 
-    window.WWebJS.getLabel &#x3D; (labelId) &#x3D;&gt; {
-        const label &#x3D; window.require(&#x27;WAWebCollections&#x27;).Label.get(labelId);
+    window.WWebJS.getLabel = (labelId) => {
+        const label = window.require('WAWebCollections').Label.get(labelId);
         return window.WWebJS.getLabelModel(label);
     };
 
-    window.WWebJS.getChatLabels &#x3D; async (chatId) &#x3D;&gt; {
-        const chat &#x3D; await window.WWebJS.getChat(chatId);
-        return (chat.labels || []).map((id) &#x3D;&gt; window.WWebJS.getLabel(id));
+    window.WWebJS.getChatLabels = async (chatId) => {
+        const chat = await window.WWebJS.getChat(chatId);
+        return (chat.labels || []).map((id) => window.WWebJS.getLabel(id));
     };
 
-    window.WWebJS.getOrderDetail &#x3D; async (orderId, token, chatId) &#x3D;&gt; {
-        const chatWid &#x3D; window.require(&#x27;WAWebWidFactory&#x27;).createWid(chatId);
+    window.WWebJS.getOrderDetail = async (orderId, token, chatId) => {
+        const chatWid = window.require('WAWebWidFactory').createWid(chatId);
         return window
-            .require(&#x27;WAWebBizOrderBridge&#x27;)
+            .require('WAWebBizOrderBridge')
             .queryOrder(chatWid, orderId, 80, 80, token);
     };
 
-    window.WWebJS.getProductMetadata &#x3D; async (productId) &#x3D;&gt; {
-        let sellerId &#x3D; window.require(&#x27;WAWebConnModel&#x27;).Conn.wid;
-        let product &#x3D; await window
-            .require(&#x27;WAWebBizProductCatalogBridge&#x27;)
+    window.WWebJS.getProductMetadata = async (productId) => {
+        let sellerId = window.require('WAWebConnModel').Conn.wid;
+        let product = await window
+            .require('WAWebBizProductCatalogBridge')
             .queryProduct(sellerId, productId);
-        if (product &amp;amp;&amp;amp; product.data) {
+        if (product &amp;&amp; product.data) {
             return product.data;
         }
 
         return undefined;
     };
 
-    window.WWebJS.rejectCall &#x3D; async (peerJid, id) &#x3D;&gt; {
-        const _meUser &#x3D; window
-            .require(&#x27;WAWebUserPrefsMeUser&#x27;)
+    window.WWebJS.rejectCall = async (peerJid, id) => {
+        const _meUser = window
+            .require('WAWebUserPrefsMeUser')
             .getMaybeMePnUser();
-        let userId &#x3D; _meUser._serialized || _meUser.$1;
+        let userId = _meUser._serialized || _meUser.$1;
 
-        const stanza &#x3D; window.require(&#x27;WAWap&#x27;).wap(
-            &#x27;call&#x27;,
+        const stanza = window.require('WAWap').wap(
+            'call',
             {
-                id: window.require(&#x27;WAWap&#x27;).generateId(),
+                id: window.require('WAWap').generateId(),
                 from: userId,
                 to: peerJid,
             },
             [
-                window.require(&#x27;WAWap&#x27;).wap(&#x27;reject&#x27;, {
-                    &#x27;call-id&#x27;: id,
-                    &#x27;call-creator&#x27;: peerJid,
-                    count: &#x27;0&#x27;,
+                window.require('WAWap').wap('reject', {
+                    'call-id': id,
+                    'call-creator': peerJid,
+                    count: '0',
                 }),
             ],
         );
-        await window.require(&#x27;WADeprecatedSendIq&#x27;).deprecatedCastStanza(stanza);
+        await window.require('WADeprecatedSendIq').deprecatedCastStanza(stanza);
     };
 
-    window.WWebJS.cropAndResizeImage &#x3D; async (media, options &#x3D; {}) &#x3D;&gt; {
-        if (!media.mimetype.includes(&#x27;image&#x27;))
-            throw new Error(&#x27;Media is not an image&#x27;);
+    window.WWebJS.cropAndResizeImage = async (media, options = {}) => {
+        if (!media.mimetype.includes('image'))
+            throw new Error('Media is not an image');
 
-        if (options.mimetype &amp;amp;&amp;amp; !options.mimetype.includes(&#x27;image&#x27;))
+        if (options.mimetype &amp;&amp; !options.mimetype.includes('image'))
             delete options.mimetype;
 
-        options &#x3D; Object.assign(
+        options = Object.assign(
             {
                 size: 640,
                 mimetype: media.mimetype,
@@ -1406,99 +1401,99 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
             options,
         );
 
-        const img &#x3D; await new Promise((resolve, reject) &#x3D;&gt; {
-            const img &#x3D; new Image();
-            img.onload &#x3D; () &#x3D;&gt; resolve(img);
-            img.onerror &#x3D; reject;
-            img.src &#x3D; &#x60;data:${media.mimetype};base64,${media.data}&#x60;;
+        const img = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = `data:${media.mimetype};base64,${media.data}`;
         });
 
-        const sl &#x3D; Math.min(img.width, img.height);
-        const sx &#x3D; Math.floor((img.width - sl) / 2);
-        const sy &#x3D; Math.floor((img.height - sl) / 2);
+        const sl = Math.min(img.width, img.height);
+        const sx = Math.floor((img.width - sl) / 2);
+        const sy = Math.floor((img.height - sl) / 2);
 
-        const canvas &#x3D; document.createElement(&#x27;canvas&#x27;);
-        canvas.width &#x3D; options.size;
-        canvas.height &#x3D; options.size;
+        const canvas = document.createElement('canvas');
+        canvas.width = options.size;
+        canvas.height = options.size;
 
-        const ctx &#x3D; canvas.getContext(&#x27;2d&#x27;);
+        const ctx = canvas.getContext('2d');
         ctx.drawImage(img, sx, sy, sl, sl, 0, 0, options.size, options.size);
 
-        const dataUrl &#x3D; canvas.toDataURL(options.mimetype, options.quality);
+        const dataUrl = canvas.toDataURL(options.mimetype, options.quality);
 
         if (options.asDataUrl) return dataUrl;
 
         return Object.assign(media, {
             mimetype: options.mimetype,
-            data: dataUrl.replace(&#x60;data:${options.mimetype};base64,&#x60;, &#x27;&#x27;),
+            data: dataUrl.replace(`data:${options.mimetype};base64,`, ''),
         });
     };
 
-    window.WWebJS.setPicture &#x3D; async (chatId, media) &#x3D;&gt; {
-        const thumbnail &#x3D; await window.WWebJS.cropAndResizeImage(media, {
+    window.WWebJS.setPicture = async (chatId, media) => {
+        const thumbnail = await window.WWebJS.cropAndResizeImage(media, {
             asDataUrl: true,
-            mimetype: &#x27;image/jpeg&#x27;,
+            mimetype: 'image/jpeg',
             size: 96,
         });
-        const profilePic &#x3D; await window.WWebJS.cropAndResizeImage(media, {
+        const profilePic = await window.WWebJS.cropAndResizeImage(media, {
             asDataUrl: true,
-            mimetype: &#x27;image/jpeg&#x27;,
+            mimetype: 'image/jpeg',
             size: 640,
         });
 
-        const chatWid &#x3D; window.require(&#x27;WAWebWidFactory&#x27;).createWid(chatId);
+        const chatWid = window.require('WAWebWidFactory').createWid(chatId);
         try {
-            const collection &#x3D;
+            const collection =
                 window
-                    .require(&#x27;WAWebCollections&#x27;)
+                    .require('WAWebCollections')
                     .ProfilePicThumb.get(chatId) ||
                 (await window
-                    .require(&#x27;WAWebCollections&#x27;)
+                    .require('WAWebCollections')
                     .ProfilePicThumb.find(chatId));
             if (!collection?.canSet()) return false;
 
-            const res &#x3D; await window
-                .require(&#x27;WAWebContactProfilePicThumbBridge&#x27;)
+            const res = await window
+                .require('WAWebContactProfilePicThumbBridge')
                 .sendSetPicture(chatWid, thumbnail, profilePic);
-            return res ? res.status &#x3D;&#x3D;&#x3D; 200 : false;
+            return res ? res.status === 200 : false;
         } catch (err) {
-            if (err.name &#x3D;&#x3D;&#x3D; &#x27;ServerStatusCodeError&#x27;) return false;
+            if (err.name === 'ServerStatusCodeError') return false;
             throw err;
         }
     };
 
-    window.WWebJS.deletePicture &#x3D; async (chatid) &#x3D;&gt; {
-        const chatWid &#x3D; window.require(&#x27;WAWebWidFactory&#x27;).createWid(chatid);
+    window.WWebJS.deletePicture = async (chatid) => {
+        const chatWid = window.require('WAWebWidFactory').createWid(chatid);
         try {
-            const collection &#x3D; window
-                .require(&#x27;WAWebCollections&#x27;)
+            const collection = window
+                .require('WAWebCollections')
                 .ProfilePicThumb.get(chatid);
             if (!collection.canDelete()) return;
 
-            const res &#x3D; await window
-                .require(&#x27;WAWebContactProfilePicThumbBridge&#x27;)
+            const res = await window
+                .require('WAWebContactProfilePicThumbBridge')
                 .requestDeletePicture(chatWid);
-            return res ? res.status &#x3D;&#x3D;&#x3D; 200 : false;
+            return res ? res.status === 200 : false;
         } catch (err) {
-            if (err.name &#x3D;&#x3D;&#x3D; &#x27;ServerStatusCodeError&#x27;) return false;
+            if (err.name === 'ServerStatusCodeError') return false;
             throw err;
         }
     };
 
-    window.WWebJS.getProfilePicThumbToBase64 &#x3D; async (chatWid) &#x3D;&gt; {
-        const profilePicCollection &#x3D; await window
-            .require(&#x27;WAWebCollections&#x27;)
+    window.WWebJS.getProfilePicThumbToBase64 = async (chatWid) => {
+        const profilePicCollection = await window
+            .require('WAWebCollections')
             .ProfilePicThumb.find(chatWid);
 
-        const _readImageAsBase64 &#x3D; (imageBlob) &#x3D;&gt; {
-            return new Promise((resolve) &#x3D;&gt; {
-                const reader &#x3D; new FileReader();
-                reader.onloadend &#x3D; function () {
-                    const base64Image &#x3D; reader.result;
-                    if (base64Image &#x3D;&#x3D; null) {
+        const _readImageAsBase64 = (imageBlob) => {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = function () {
+                    const base64Image = reader.result;
+                    if (base64Image == null) {
                         resolve(undefined);
                     } else {
-                        const base64Data &#x3D; base64Image.toString().split(&#x27;,&#x27;)[1];
+                        const base64Data = base64Image.toString().split(',')[1];
                         resolve(base64Data);
                     }
                 };
@@ -1508,11 +1503,11 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
 
         if (profilePicCollection?.img) {
             try {
-                const response &#x3D; await fetch(profilePicCollection.img);
+                const response = await fetch(profilePicCollection.img);
                 if (response.ok) {
-                    const imageBlob &#x3D; await response.blob();
+                    const imageBlob = await response.blob();
                     if (imageBlob) {
-                        const base64Image &#x3D; await _readImageAsBase64(imageBlob);
+                        const base64Image = await _readImageAsBase64(imageBlob);
                         return base64Image;
                     }
                 }
@@ -1523,22 +1518,22 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         return undefined;
     };
 
-    window.WWebJS.getAddParticipantsRpcResult &#x3D; async (
+    window.WWebJS.getAddParticipantsRpcResult = async (
         groupWid,
         participantWid,
-    ) &#x3D;&gt; {
-        const iqTo &#x3D; window.require(&#x27;WAWebWidToJid&#x27;).widToGroupJid(groupWid);
+    ) => {
+        const iqTo = window.require('WAWebWidToJid').widToGroupJid(groupWid);
 
-        const participantArgs &#x3D; [
+        const participantArgs = [
             {
                 participantJid: window
-                    .require(&#x27;WAWebWidToJid&#x27;)
+                    .require('WAWebWidToJid')
                     .widToUserJid(participantWid),
             },
         ];
 
         let rpcResult, resultArgs;
-        const data &#x3D; {
+        const data = {
             name: undefined,
             code: undefined,
             inviteV4Code: undefined,
@@ -1546,132 +1541,132 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         };
 
         try {
-            rpcResult &#x3D; await window
-                .require(&#x27;WASmaxGroupsAddParticipantsRPC&#x27;)
+            rpcResult = await window
+                .require('WASmaxGroupsAddParticipantsRPC')
                 .sendAddParticipantsRPC({ participantArgs, iqTo });
-            resultArgs &#x3D;
+            resultArgs =
                 rpcResult.value.addParticipant[0]
                     .addParticipantsParticipantAddedOrNonRegisteredWaUserParticipantErrorLidResponseMixinGroup
                     .value.addParticipantsParticipantMixins;
         } catch (ignoredError) {
-            data.code &#x3D; 400;
+            data.code = 400;
             return data;
         }
 
-        if (rpcResult.name &#x3D;&#x3D;&#x3D; &#x27;AddParticipantsResponseSuccess&#x27;) {
-            const code &#x3D; resultArgs?.value.error || &#x27;200&#x27;;
-            data.name &#x3D; resultArgs?.name;
-            data.code &#x3D; +code;
-            data.inviteV4Code &#x3D; resultArgs?.value.addRequestCode;
-            data.inviteV4CodeExp &#x3D;
+        if (rpcResult.name === 'AddParticipantsResponseSuccess') {
+            const code = resultArgs?.value.error || '200';
+            data.name = resultArgs?.name;
+            data.code = +code;
+            data.inviteV4Code = resultArgs?.value.addRequestCode;
+            data.inviteV4CodeExp =
                 resultArgs?.value.addRequestExpiration?.toString();
-        } else if (rpcResult.name &#x3D;&#x3D;&#x3D; &#x27;AddParticipantsResponseClientError&#x27;) {
-            const { code: code } &#x3D;
+        } else if (rpcResult.name === 'AddParticipantsResponseClientError') {
+            const { code: code } =
                 rpcResult.value.errorAddParticipantsClientErrors.value;
-            data.code &#x3D; +code;
-        } else if (rpcResult.name &#x3D;&#x3D;&#x3D; &#x27;AddParticipantsResponseServerError&#x27;) {
-            const { code: code } &#x3D; rpcResult.value.errorServerErrors.value;
-            data.code &#x3D; +code;
+            data.code = +code;
+        } else if (rpcResult.name === 'AddParticipantsResponseServerError') {
+            const { code: code } = rpcResult.value.errorServerErrors.value;
+            data.code = +code;
         }
 
         return data;
     };
 
-    window.WWebJS.membershipRequestAction &#x3D; async (
+    window.WWebJS.membershipRequestAction = async (
         groupId,
         action,
         requesterIds,
         sleep,
-    ) &#x3D;&gt; {
-        const groupWid &#x3D; window.require(&#x27;WAWebWidFactory&#x27;).createWid(groupId);
-        const group &#x3D; await window
-            .require(&#x27;WAWebCollections&#x27;)
+    ) => {
+        const groupWid = window.require('WAWebWidFactory').createWid(groupId);
+        const group = await window
+            .require('WAWebCollections')
             .Chat.find(groupWid);
-        const toApprove &#x3D; action &#x3D;&#x3D;&#x3D; &#x27;Approve&#x27;;
+        const toApprove = action === 'Approve';
         let membershipRequests;
         let response;
-        let result &#x3D; [];
+        let result = [];
 
         await window
-            .require(&#x27;WAWebGroupQueryJob&#x27;)
+            .require('WAWebGroupQueryJob')
             .queryAndUpdateGroupMetadataById({ id: groupId });
 
         if (!requesterIds?.length) {
-            membershipRequests &#x3D;
+            membershipRequests =
                 group.groupMetadata.membershipApprovalRequests._models.map(
-                    ({ id }) &#x3D;&gt; id,
+                    ({ id }) => id,
                 );
         } else {
-            !Array.isArray(requesterIds) &amp;amp;&amp;amp; (requesterIds &#x3D; [requesterIds]);
-            membershipRequests &#x3D; requesterIds.map((r) &#x3D;&gt;
-                window.require(&#x27;WAWebWidFactory&#x27;).createWid(r),
+            !Array.isArray(requesterIds) &amp;&amp; (requesterIds = [requesterIds]);
+            membershipRequests = requesterIds.map((r) =>
+                window.require('WAWebWidFactory').createWid(r),
             );
         }
 
         if (!membershipRequests.length) return [];
 
-        const participantArgs &#x3D; membershipRequests.map((m) &#x3D;&gt; ({
+        const participantArgs = membershipRequests.map((m) => ({
             participantArgs: [
                 {
                     participantJid: window
-                        .require(&#x27;WAWebWidToJid&#x27;)
+                        .require('WAWebWidToJid')
                         .widToUserJid(m),
                 },
             ],
         }));
 
-        const groupJid &#x3D; window
-            .require(&#x27;WAWebWidToJid&#x27;)
+        const groupJid = window
+            .require('WAWebWidToJid')
             .widToGroupJid(groupWid);
 
-        const _getSleepTime &#x3D; (sleep) &#x3D;&gt; {
+        const _getSleepTime = (sleep) => {
             if (
                 !Array.isArray(sleep) ||
-                (sleep.length &#x3D;&#x3D;&#x3D; 2 &amp;amp;&amp;amp; sleep[0] &#x3D;&#x3D;&#x3D; sleep[1])
+                (sleep.length === 2 &amp;&amp; sleep[0] === sleep[1])
             ) {
                 return sleep;
             }
-            if (sleep.length &#x3D;&#x3D;&#x3D; 1) {
+            if (sleep.length === 1) {
                 return sleep[0];
             }
-            sleep[1] - sleep[0] &amp;lt; 100 &amp;amp;&amp;amp;
-                (sleep[0] &#x3D; sleep[1]) &amp;amp;&amp;amp;
-                (sleep[1] +&#x3D; 100);
+            sleep[1] - sleep[0] &lt; 100 &amp;&amp;
+                (sleep[0] = sleep[1]) &amp;&amp;
+                (sleep[1] += 100);
             return (
                 Math.floor(Math.random() * (sleep[1] - sleep[0] + 1)) + sleep[0]
             );
         };
 
-        const membReqResCodes &#x3D; {
-            default: &#x60;An unknown error occupied while ${toApprove ? &#x27;approving&#x27; : &#x27;rejecting&#x27;} the participant membership request&#x60;,
-            400: &#x27;ParticipantNotFoundError&#x27;,
-            401: &#x27;ParticipantNotAuthorizedError&#x27;,
-            403: &#x27;ParticipantForbiddenError&#x27;,
-            404: &#x27;ParticipantRequestNotFoundError&#x27;,
-            408: &#x27;ParticipantTemporarilyBlockedError&#x27;,
-            409: &#x27;ParticipantConflictError&#x27;,
-            412: &#x27;ParticipantParentLinkedGroupsResourceConstraintError&#x27;,
-            500: &#x27;ParticipantResourceConstraintError&#x27;,
+        const membReqResCodes = {
+            default: `An unknown error occupied while ${toApprove ? 'approving' : 'rejecting'} the participant membership request`,
+            400: 'ParticipantNotFoundError',
+            401: 'ParticipantNotAuthorizedError',
+            403: 'ParticipantForbiddenError',
+            404: 'ParticipantRequestNotFoundError',
+            408: 'ParticipantTemporarilyBlockedError',
+            409: 'ParticipantConflictError',
+            412: 'ParticipantParentLinkedGroupsResourceConstraintError',
+            500: 'ParticipantResourceConstraintError',
         };
 
         try {
             for (const participant of participantArgs) {
-                response &#x3D; await window
-                    .require(&#x27;WASmaxGroupsMembershipRequestsActionRPC&#x27;)
+                response = await window
+                    .require('WASmaxGroupsMembershipRequestsActionRPC')
                     .sendMembershipRequestsActionRPC({
                         iqTo: groupJid,
-                        [toApprove ? &#x27;approveArgs&#x27; : &#x27;rejectArgs&#x27;]: participant,
+                        [toApprove ? 'approveArgs' : 'rejectArgs']: participant,
                     });
 
                 if (
-                    response.name &#x3D;&#x3D;&#x3D; &#x27;MembershipRequestsActionResponseSuccess&#x27;
+                    response.name === 'MembershipRequestsActionResponseSuccess'
                 ) {
-                    const value &#x3D; toApprove
+                    const value = toApprove
                         ? response.value.membershipRequestsActionApprove
                         : response.value.membershipRequestsActionReject;
                     if (value?.participant) {
-                        const [_] &#x3D; value.participant.map((p) &#x3D;&gt; {
-                            const error &#x3D; toApprove
+                        const [_] = value.participant.map((p) => {
+                            const error = toApprove
                                 ? value.participant[0]
                                       .membershipRequestsActionAcceptParticipantMixins
                                       ?.value.error
@@ -1679,9 +1674,9 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
                                       .membershipRequestsActionRejectParticipantMixins
                                       ?.value.error;
                             return {
-                                requesterId: (() &#x3D;&gt; {
-                                    const _w &#x3D; window
-                                        .require(&#x27;WAWebWidFactory&#x27;)
+                                requesterId: (() => {
+                                    const _w = window
+                                        .require('WAWebWidFactory')
                                         .createWid(p.jid);
                                     return _w._serialized || _w.$1;
                                 })(),
@@ -1693,32 +1688,32 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
                                               membReqResCodes.default,
                                       }
                                     : {
-                                          message: &#x60;${toApprove ? &#x27;Approved&#x27; : &#x27;Rejected&#x27;} successfully&#x60;,
+                                          message: `${toApprove ? 'Approved' : 'Rejected'} successfully`,
                                       }),
                             };
                         });
-                        _ &amp;amp;&amp;amp; result.push(_);
+                        _ &amp;&amp; result.push(_);
                     }
                 } else {
                     result.push({
-                        requesterId: (() &#x3D;&gt; {
-                            const _w &#x3D; window
-                                .require(&#x27;WAWebJidToWid&#x27;)
+                        requesterId: (() => {
+                            const _w = window
+                                .require('WAWebJidToWid')
                                 .userJidToUserWid(
                                     participant.participantArgs[0]
                                         .participantJid,
                                 );
                             return _w._serialized || _w.$1;
                         })(),
-                        message: &#x27;ServerStatusCodeError&#x27;,
+                        message: 'ServerStatusCodeError',
                     });
                 }
 
-                sleep &amp;amp;&amp;amp;
-                    participantArgs.length &gt; 1 &amp;amp;&amp;amp;
-                    participantArgs.indexOf(participant) !&#x3D;&#x3D;
-                        participantArgs.length - 1 &amp;amp;&amp;amp;
-                    (await new Promise((resolve) &#x3D;&gt;
+                sleep &amp;&amp;
+                    participantArgs.length > 1 &amp;&amp;
+                    participantArgs.indexOf(participant) !==
+                        participantArgs.length - 1 &amp;&amp;
+                    (await new Promise((resolve) =>
                         setTimeout(resolve, _getSleepTime(sleep)),
                     ));
             }
@@ -1728,146 +1723,146 @@ exports.LoadUtils &#x3D; () &#x3D;&gt; {
         }
     };
 
-    window.WWebJS.subscribeToUnsubscribeFromChannel &#x3D; async (
+    window.WWebJS.subscribeToUnsubscribeFromChannel = async (
         channelId,
         action,
-        options &#x3D; {},
-    ) &#x3D;&gt; {
-        const channel &#x3D; await window.WWebJS.getChat(channelId, {
+        options = {},
+    ) => {
+        const channel = await window.WWebJS.getChat(channelId, {
             getAsModel: false,
         });
 
-        if (!channel || channel.newsletterMetadata.membershipType &#x3D;&#x3D;&#x3D; &#x27;owner&#x27;)
+        if (!channel || channel.newsletterMetadata.membershipType === 'owner')
             return false;
-        options &#x3D; {
+        options = {
             eventSurface: 3,
             deleteLocalModels: options.deleteLocalModels ?? true,
         };
 
         try {
-            if (action &#x3D;&#x3D;&#x3D; &#x27;Subscribe&#x27;) {
+            if (action === 'Subscribe') {
                 await window
-                    .require(&#x27;WAWebNewsletterSubscribeAction&#x27;)
+                    .require('WAWebNewsletterSubscribeAction')
                     .subscribeToNewsletterAction(channel, options);
-            } else if (action &#x3D;&#x3D;&#x3D; &#x27;Unsubscribe&#x27;) {
+            } else if (action === 'Unsubscribe') {
                 await window
-                    .require(&#x27;WAWebNewsletterUnsubscribeAction&#x27;)
+                    .require('WAWebNewsletterUnsubscribeAction')
                     .unsubscribeFromNewsletterAction(channel, options);
             } else return false;
             return true;
         } catch (err) {
-            if (err.name &#x3D;&#x3D;&#x3D; &#x27;ServerStatusCodeError&#x27;) return false;
+            if (err.name === 'ServerStatusCodeError') return false;
             throw err;
         }
     };
 
-    window.WWebJS.pinUnpinMsgAction &#x3D; async (msgId, action, duration) &#x3D;&gt; {
-        const message &#x3D;
-            window.require(&#x27;WAWebCollections&#x27;).Msg.get(msgId) ||
+    window.WWebJS.pinUnpinMsgAction = async (msgId, action, duration) => {
+        const message =
+            window.require('WAWebCollections').Msg.get(msgId) ||
             (
                 await window
-                    .require(&#x27;WAWebCollections&#x27;)
+                    .require('WAWebCollections')
                     .Msg.getMessagesById([msgId])
             )?.messages?.[0];
         if (!message) return false;
 
-        if (typeof duration !&#x3D;&#x3D; &#x27;number&#x27;) return false;
+        if (typeof duration !== 'number') return false;
 
-        const originalFunction &#x3D; window.require(
-            &#x27;WAWebPinMsgConstants&#x27;,
+        const originalFunction = window.require(
+            'WAWebPinMsgConstants',
         ).getPinExpiryDuration;
-        window.require(&#x27;WAWebPinMsgConstants&#x27;).getPinExpiryDuration &#x3D; () &#x3D;&gt;
+        window.require('WAWebPinMsgConstants').getPinExpiryDuration = () =>
             duration;
 
-        const response &#x3D; await window
-            .require(&#x27;WAWebSendPinMessageAction&#x27;)
+        const response = await window
+            .require('WAWebSendPinMessageAction')
             .sendPinInChatMsg(message, action, duration);
 
-        window.require(&#x27;WAWebPinMsgConstants&#x27;).getPinExpiryDuration &#x3D;
+        window.require('WAWebPinMsgConstants').getPinExpiryDuration =
             originalFunction;
 
-        return response.messageSendResult &#x3D;&#x3D;&#x3D; &#x27;OK&#x27;;
+        return response.messageSendResult === 'OK';
     };
 
-    window.WWebJS.getStatusModel &#x3D; (status) &#x3D;&gt; {
-        const res &#x3D; status.serialize();
+    window.WWebJS.getStatusModel = (status) => {
+        const res = status.serialize();
         delete res._msgs;
         return res;
     };
 
-    window.WWebJS.getAllStatuses &#x3D; () &#x3D;&gt; {
-        const statuses &#x3D; window
-            .require(&#x27;WAWebCollections&#x27;)
+    window.WWebJS.getAllStatuses = () => {
+        const statuses = window
+            .require('WAWebCollections')
             .Status.getModelsArray();
-        return statuses.map((status) &#x3D;&gt; window.WWebJS.getStatusModel(status));
+        return statuses.map((status) => window.WWebJS.getStatusModel(status));
     };
 
-    window.WWebJS.enforceLidAndPnRetrieval &#x3D; async (userId) &#x3D;&gt; {
-        const wid &#x3D; window.require(&#x27;WAWebWidFactory&#x27;).createWid(userId);
-        const isLid &#x3D; wid.server &#x3D;&#x3D;&#x3D; &#x27;lid&#x27;;
+    window.WWebJS.enforceLidAndPnRetrieval = async (userId) => {
+        const wid = window.require('WAWebWidFactory').createWid(userId);
+        const isLid = wid.server === 'lid';
 
-        let lid &#x3D; isLid
+        let lid = isLid
             ? wid
-            : window.require(&#x27;WAWebApiContact&#x27;).getCurrentLid(wid);
-        let phone &#x3D; isLid
-            ? window.require(&#x27;WAWebApiContact&#x27;).getPhoneNumber(wid)
+            : window.require('WAWebApiContact').getCurrentLid(wid);
+        let phone = isLid
+            ? window.require('WAWebApiContact').getPhoneNumber(wid)
             : wid;
 
-        if (!isLid &amp;amp;&amp;amp; !lid) {
-            const queryResult &#x3D; await window
-                .require(&#x27;WAWebQueryExistsJob&#x27;)
+        if (!isLid &amp;&amp; !lid) {
+            const queryResult = await window
+                .require('WAWebQueryExistsJob')
                 .queryWidExists(wid);
             if (!queryResult?.wid) return {};
-            lid &#x3D; window.require(&#x27;WAWebApiContact&#x27;).getCurrentLid(wid);
+            lid = window.require('WAWebApiContact').getCurrentLid(wid);
         }
 
-        if (isLid &amp;amp;&amp;amp; !phone) {
-            const queryResult &#x3D; await window
-                .require(&#x27;WAWebQueryExistsJob&#x27;)
+        if (isLid &amp;&amp; !phone) {
+            const queryResult = await window
+                .require('WAWebQueryExistsJob')
                 .queryWidExists(wid);
             if (!queryResult?.wid) return {};
-            phone &#x3D; window.require(&#x27;WAWebApiContact&#x27;).getPhoneNumber(wid);
+            phone = window.require('WAWebApiContact').getPhoneNumber(wid);
         }
 
         return { lid, phone };
     };
 
-    window.WWebJS.assertColor &#x3D; (hex) &#x3D;&gt; {
+    window.WWebJS.assertColor = (hex) => {
         let color;
-        if (typeof hex &#x3D;&#x3D;&#x3D; &#x27;number&#x27;) {
-            color &#x3D; hex &gt; 0 ? hex : 0xffffffff + parseInt(hex) + 1;
-        } else if (typeof hex &#x3D;&#x3D;&#x3D; &#x27;string&#x27;) {
-            let number &#x3D; hex.trim().replace(&#x27;#&#x27;, &#x27;&#x27;);
-            if (number.length &amp;lt;&#x3D; 6) {
-                number &#x3D; &#x27;FF&#x27; + number.padStart(6, &#x27;0&#x27;);
+        if (typeof hex === 'number') {
+            color = hex > 0 ? hex : 0xffffffff + parseInt(hex) + 1;
+        } else if (typeof hex === 'string') {
+            let number = hex.trim().replace('#', '');
+            if (number.length &lt;= 6) {
+                number = 'FF' + number.padStart(6, '0');
             }
-            color &#x3D; parseInt(number, 16);
+            color = parseInt(number, 16);
         } else {
-            throw &#x27;Invalid hex color&#x27;;
+            throw 'Invalid hex color';
         }
         return color;
     };
 };
 </code></pre>
-          </article>
-        </div>
-      </div>
-      <nav id="jsdoc-toc-nav" role="navigation"></nav>
-    </div>
-  </div>
-  <footer id="jsdoc-footer" class="jsdoc-footer">
-    <div id="jsdoc-footer-container">
-      <p>
-        Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc</a> 3.6.11 on November 12, 2026.
-      </p>
-    </div>
-  </footer>
-  <script src="scripts/jquery.min.js"></script>
-  <script src="scripts/tree.jquery.js"></script>
-  <script src="scripts/prettify.js"></script>
-  <script src="scripts/jsdoc-toc.js"></script>
-  <script src="scripts/linenumber.js"></script>
-  <script src="scripts/scrollanchor.js"></script>
-</body>
+        </article>
+    </section>
 
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Base.html">Base</a></li><li><a href="BaseAuthStrategy.html">BaseAuthStrategy</a></li><li><a href="Broadcast.html">Broadcast</a></li><li><a href="BusinessContact.html">BusinessContact</a></li><li><a href="Buttons.html">Buttons</a></li><li><a href="Call.html">Call</a></li><li><a href="Channel.html">Channel</a></li><li><a href="Chat.html">Chat</a></li><li><a href="Client.html">Client</a></li><li><a href="ClientInfo.html">ClientInfo</a></li><li><a href="Contact.html">Contact</a></li><li><a href="GroupChat.html">GroupChat</a></li><li><a href="GroupNotification.html">GroupNotification</a></li><li><a href="InterfaceController.html">InterfaceController</a></li><li><a href="Label.html">Label</a></li><li><a href="List.html">List</a></li><li><a href="LocalAuth.html">LocalAuth</a></li><li><a href="LocalWebCache.html">LocalWebCache</a></li><li><a href="Location.html">Location</a></li><li><a href="Message.html">Message</a></li><li><a href="MessageMedia.html">MessageMedia</a></li><li><a href="NoAuth.html">NoAuth</a></li><li><a href="Order.html">Order</a></li><li><a href="Payment.html">Payment</a></li><li><a href="Poll.html">Poll</a></li><li><a href="PollVote.html">PollVote</a></li><li><a href="PrivateChat.html">PrivateChat</a></li><li><a href="PrivateContact.html">PrivateContact</a></li><li><a href="Product.html">Product</a></li><li><a href="Reaction.html">Reaction</a></li><li><a href="RemoteAuth.html">RemoteAuth</a></li><li><a href="RemoteWebCache.html">RemoteWebCache</a></li><li><a href="ScheduledEvent.html">ScheduledEvent</a></li><li><a href="Util.html">Util</a></li><li><a href="WebCache.html">WebCache</a></li></ul><h3>Events</h3><ul><li><a href="Client.html#event:auth_failure">auth_failure</a></li><li><a href="Client.html#event:authenticated">authenticated</a></li><li><a href="Client.html#event:change_battery">change_battery</a></li><li><a href="Client.html#event:change_state">change_state</a></li><li><a href="Client.html#event:chat_archived">chat_archived</a></li><li><a href="Client.html#event:chat_removed">chat_removed</a></li><li><a href="Client.html#event:contact_changed">contact_changed</a></li><li><a href="Client.html#event:disconnected">disconnected</a></li><li><a href="Client.html#event:group_admin_changed">group_admin_changed</a></li><li><a href="Client.html#event:group_join">group_join</a></li><li><a href="Client.html#event:group_leave">group_leave</a></li><li><a href="Client.html#event:group_membership_request">group_membership_request</a></li><li><a href="Client.html#event:group_update">group_update</a></li><li><a href="Client.html#event:incoming_call">incoming_call</a></li><li><a href="Client.html#event:media_uploaded">media_uploaded</a></li><li><a href="Client.html#event:message">message</a></li><li><a href="Client.html#event:message_ack">message_ack</a></li><li><a href="Client.html#event:message_ciphertext">message_ciphertext</a></li><li><a href="Client.html#event:message_ciphertext_failed">message_ciphertext_failed</a></li><li><a href="Client.html#event:message_create">message_create</a></li><li><a href="Client.html#event:message_edit">message_edit</a></li><li><a href="Client.html#event:message_reaction">message_reaction</a></li><li><a href="Client.html#event:message_revoke_everyone">message_revoke_everyone</a></li><li><a href="Client.html#event:message_revoke_me">message_revoke_me</a></li><li><a href="Client.html#event:qr">qr</a></li><li><a href="Client.html#event:ready">ready</a></li><li><a href="Client.html#event:vote_update">vote_update</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ChatTypes">ChatTypes</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#GroupNotificationTypes">GroupNotificationTypes</a></li><li><a href="global.html#MessageAck">MessageAck</a></li><li><a href="global.html#MessageTypes">MessageTypes</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#WAState">WAState</a></li><li><a href="global.html#exposeFunctionIfAbsent">exposeFunctionIfAbsent</a></li><li><a href="global.html#loadPuppeteer">loadPuppeteer</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
 </html>
